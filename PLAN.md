@@ -53,12 +53,12 @@ journey test  →  coordinator  →  actor / validator
 
 One file per base class:
 
-- [ ] 7. `BaseLocators.cs` — holds `Page`; exposes it to derived locator files; locating only, no operations.
-- [ ] 8. `Actions/ClickAction.cs`, `TypeTextAction.cs`, `ScrollAction.cs`, `WaitAction.cs` — one static class per action type; each method wraps exactly one raw Playwright call (takes a `Locator`, no business logic).
-- [ ] 9. `BasePage.cs` — owns the page's locator instance; navigation helpers (`GoToAsync`).
-- [ ] 10. `BaseActor.cs` — abstract; receives its page's locators in the ctor so actors never touch Playwright directly.
-- [ ] 11. `ValidationResult.cs` + `BaseValidator.cs` — record `{ bool Passed, string Message }`; validators return it (no xUnit asserts).
-- [ ] 12. `BaseCoordinator.cs` — holds the page's actor/validator (+ other coordinators) for workflow composition.
+- [x] 7. `BaseLocators.cs` — holds `Page`; exposes it to derived locator files; locating only, no operations. (Implemented against the Playwright *interfaces* `IPage`/`ILocator`, not the concrete classes.)
+- [x] 8. `Actions/ClickAction.cs`, `TypeTextAction.cs`, `ScrollAction.cs`, `WaitAction.cs` — one static class per action type; each method wraps exactly one raw Playwright call (takes a `Locator`, no business logic). (`ILocator`; `WaitAction` covers visible + hidden.)
+- [x] 9. `BasePage.cs` — owns the page's locator instance; navigation helpers (`GoToAsync`). (Generic: `BasePage<TLocators>`; abstract `Url`; `GoToAsync()` navigates to it.)
+- [x] 10. `BaseActor.cs` — abstract; receives its page's locators in the ctor so actors never touch Playwright directly. (Generic: `BaseActor<TLocators>`.)
+- [x] 11. `ValidationResult.cs` + `BaseValidator.cs` — record `{ bool Passed, string Message }`; validators return it (no xUnit asserts). (`BaseValidator<TLocators>`.)
+- [x] 12. `BaseCoordinator.cs` — holds the page's actor/validator (+ other coordinators) for workflow composition. (Generic over the concrete page type; unconstrained because C# generics are invariant, so `where TPage : BasePage<BaseLocators>` would not match `BasePage<HomeLocators>`.)
 
 ## Phase 2 — First page end-to-end (template repeated per page)
 

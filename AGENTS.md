@@ -38,4 +38,4 @@ Dependencies are NuGet packages declared in `.csproj` files; there is intentiona
 
 ## Status
 
-Phase 0 done: solution `Automation.slnx`, projects under `src/` + `tests/`, Playwright 1.62.0 wired, Chromium installed, smoke tests green (`tests/QaPracticeHub.Tests/SmokeTests.cs`). Next phase per `PLAN.md`: base classes in `src/QaPracticeHub.Framework/Base/`.
+Phase 0 done: solution `Automation.slnx`, projects under `src/` + `tests/`, Playwright 1.62.0 wired, Chromium installed, smoke tests green (`tests/QaPracticeHub.Tests/SmokeTests.cs`). Phase 1 done: base classes in `src/QaPracticeHub.Framework/Base/` — `BaseLocators`, generic `BasePage<TLocators>` / `BaseActor<TLocators>` / `BaseValidator<TLocators>`, `ValidationResult`, `BaseCoordinator<TPage>`, and static action helpers in `Base/Actions/`. Next phase per `PLAN.md`: first page end-to-end (items 13–18).
