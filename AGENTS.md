@@ -20,6 +20,22 @@ Dependencies are NuGet packages declared in `.csproj` files; there is intentiona
 - **validator** — post-action verification (e.g., error message appears when submitting with a required field empty).
 - **coordinator** — workflow combining actors/validators (e.g., open form → fill data → submit → validate no errors).
 
+## Commands
+
+- Build: `dotnet build Automation.slnx` (SDK 10, user-local install already on PATH)
+- All tests: `dotnet test tests\QaPracticeHub.Tests`
+- Single test class: `dotnet test tests\QaPracticeHub.Tests --filter "FullyQualifiedName~SmokeTests"`
+
+## Setup gotchas
+
+- .NET has no `dotnet playwright` CLI. Browsers install via the `playwright.ps1` shim the NuGet package copies into build output (one-time, ~170 MB):
+  ```powershell
+  dotnet build tests\QaPracticeHub.Tests
+  powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\QaPracticeHub.Tests\bin\Debug\net10.0\playwright.ps1 install chromium
+  ```
+  Use `powershell`, not `pwsh` (this machine has Windows PowerShell 5.1 only). If tests fail with "browser executable not found", re-run this.
+- Browsers live in `%LOCALAPPDATA%\ms-playwright` — outside the repo, so nothing to gitignore for them.
+
 ## Status
 
-No code exists yet — only `REQUIREMENTS.md`. Scaffolding should follow the architecture rules above; step-by-step build plan in `PLAN.md`.
+Phase 0 done: solution `Automation.slnx`, projects under `src/` + `tests/`, Playwright 1.62.0 wired, Chromium installed, smoke tests green (`tests/QaPracticeHub.Tests/SmokeTests.cs`). Next phase per `PLAN.md`: base classes in `src/QaPracticeHub.Framework/Base/`.

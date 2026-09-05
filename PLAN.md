@@ -25,9 +25,9 @@ journey test  →  coordinator  →  actor / validator
 
 ## Phase 0 — Toolchain & site exploration
 
-- [ ] 1. Verify .NET SDK ≥ 8: `dotnet --version` (install from dotnet.microsoft.com if missing).
+- [x] 1. Verify .NET SDK ≥ 8: `dotnet --version` (installed 10.0.301; note it's a user-local install under `%LOCALAPPDATA%\Microsoft\dotnet`, on PATH via user env).
 - [ ] 2. Explore qapracticehub.com with DevTools; for each page of interest record URL, key elements (role/label/selectors), forms + required fields → write to `docs/site-notes.md`.
-- [ ] 3. Scaffold solution:
+- [x] 3. Scaffold solution (created `Automation.slnx`):
 
       ```powershell
       dotnet new sln -n Automation
@@ -37,9 +37,17 @@ journey test  →  coordinator  →  actor / validator
       dotnet add tests/QaPracticeHub.Tests reference src/QaPracticeHub.Framework
       ```
 
-- [ ] 4. Add `Microsoft.Playwright` to both projects; set `<Nullable>enable</Nullable>` and `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` in each `.csproj`.
-- [ ] 5. Install browser: `dotnet playwright install chromium`.
-- [ ] 6. Smoke test (replace generated `UnitTest1`, keep it): launch chromium, navigate to the site, assert title is non-empty → proves toolchain before building layers.
+- [x] 4. Add `Microsoft.Playwright` (1.62.0) to both projects; `<Nullable>` + `<TreatWarningsAsErrors>true` set in each `.csproj`.
+- [x] 5. Install browser — .NET has no `dotnet playwright` CLI; the NuGet package copies a `playwright.ps1` shim into build output, which is the install entrypoint (browsers land in `%LOCALAPPDATA%\ms-playwright`, outside the repo):
+
+      ```powershell
+      dotnet build tests\QaPracticeHub.Tests
+      powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\QaPracticeHub.Tests\bin\Debug\net10.0\playwright.ps1 install chromium
+      ```
+
+      (This machine has Windows PowerShell 5.1 only — use `powershell`, not `pwsh`.)
+
+- [x] 6. Smoke test: `tests/QaPracticeHub.Tests/SmokeTests.cs` (generated `UnitTest1.cs` deleted) — headless Chromium launch + homepage loads with HTTP 200. Both pass under `dotnet test`.
 
 ## Phase 1 — Base classes (`src/QaPracticeHub.Framework/Base/`)
 

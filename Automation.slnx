@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/QaPracticeHub.Framework/QaPracticeHub.Framework.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/QaPracticeHub.Tests/QaPracticeHub.Tests.csproj" />
+  </Folder>
+</Solution>
