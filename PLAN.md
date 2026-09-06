@@ -60,6 +60,8 @@ One file per base class:
 - [x] 11. `ValidationResult.cs` + `BaseValidator.cs` — record `{ bool Passed, string Message }`; validators return it (no xUnit asserts). (`BaseValidator<TLocators>`.)
 - [x] 12. `BaseCoordinator.cs` — holds the page's actor/validator (+ other coordinators) for workflow composition. (Generic over the concrete page type; unconstrained because C# generics are invariant, so `where TPage : BasePage<BaseLocators>` would not match `BasePage<HomeLocators>`.)
 
+Test catalog with IDs, expected results and priorities: [`docs/test-plan.md`](docs/test-plan.md). Element/behavior facts behind it: [`docs/site-notes.md`](docs/site-notes.md).
+
 ## Phase 2 — First page end-to-end (template repeated per page)
 
 Pick the simplest meaningful page from site notes. Under `Pages/<PageName>/`, one file per layer:
