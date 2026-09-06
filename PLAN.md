@@ -26,7 +26,7 @@ journey test  →  coordinator  →  actor / validator
 ## Phase 0 — Toolchain & site exploration
 
 - [x] 1. Verify .NET SDK ≥ 8: `dotnet --version` (installed 10.0.301; note it's a user-local install under `%LOCALAPPDATA%\Microsoft\dotnet`, on PATH via user env).
-- [ ] 2. Explore qapracticehub.com with DevTools; for each page of interest record URL, key elements (role/label/selectors), forms + required fields → write to `docs/site-notes.md`.
+- [x] 2. Explore qapracticehub.com with DevTools; for each page of interest record URL, key elements (role/label/selectors), forms + required fields → write to `docs/site-notes.md`. (Done via `web_scraper/` HTML dumps + live Playwright runs; notes in `docs/site-notes.md`.)
 - [x] 3. Scaffold solution (created `Automation.slnx`):
 
       ```powershell
