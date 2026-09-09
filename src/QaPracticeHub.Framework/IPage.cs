@@ -15,8 +15,17 @@ public interface IPage
     /// <summary>Returns the document title.</summary>
     Task<string> TitleAsync();
 
-    /// <summary>Creates an element locator. Actions operate on Playwright locators directly.</summary>
+    /// <summary>Creates an element locator from a CSS/XPath selector. Actions operate on Playwright locators directly.</summary>
     Microsoft.Playwright.ILocator Locator(string selector);
+
+    /// <summary>Locates an input by its associated label text (e.g. &lt;label&gt; or aria-label).</summary>
+    Microsoft.Playwright.ILocator ByLabel(string label, bool exact = true);
+
+    /// <summary>Locates an element by ARIA role and accessible name.</summary>
+    Microsoft.Playwright.ILocator ByRole(Microsoft.Playwright.AriaRole role, string name, bool exact = true);
+
+    /// <summary>Locates an element by its data-testid attribute (fallback when label/role are unstable).</summary>
+    Microsoft.Playwright.ILocator ByTestId(string testId);
 
     /// <summary>Closes the page.</summary>
     Task CloseAsync();

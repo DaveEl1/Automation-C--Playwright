@@ -18,5 +18,13 @@ public sealed class PlaywrightPage : IPage
 
     public Microsoft.Playwright.ILocator Locator(string selector) => _page.Locator(selector);
 
+    public Microsoft.Playwright.ILocator ByLabel(string label, bool exact = true) =>
+        _page.GetByLabel(label, new() { Exact = exact });
+
+    public Microsoft.Playwright.ILocator ByRole(Microsoft.Playwright.AriaRole role, string name, bool exact = true) =>
+        _page.GetByRole(role, new() { Name = name, Exact = exact });
+
+    public Microsoft.Playwright.ILocator ByTestId(string testId) => _page.GetByTestId(testId);
+
     public Task CloseAsync() => _page.CloseAsync();
 }
