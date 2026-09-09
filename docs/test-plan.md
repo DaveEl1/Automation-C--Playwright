@@ -1,85 +1,139 @@
-# Test Plan — qapracticehub.com
+# Test Plan — QA Practice Hub Automation
 
-Source of truth for element/behavior facts: [`site-notes.md`](site-notes.md) (2026-09-06). This plan lists every test the framework will implement, mapped to the layering rule in `PLAN.md`. One xUnit `[Fact]` per ID; test method names start with the ID (e.g. `REG_01_Register_NewAccount_Succeeds`).
+Scope and site model: see [`site-notes.md`](site-notes.md). Only the 12 in-scope sections are tested; **the initial phases cover `#inputs` and `#forms` only** to get the framework structure in place. Later sections are listed as draft scenario lists, finalized when their phase starts.
 
-Priorities: **P1** = core happy/negative coverage (definition of done), **P2** = important edge, **P3** = nice-to-have / blocked on open questions.
+## Conventions
 
-## Test data & cleanup
+- IDs: `INP-*` (inputs), `FRM-*` (forms); later sections get their own prefixes (`OTP-*`, `SEL-*`, ...).
+- Priority: **P0** = core behavior of the section; **P1** = important edge cases; **P2** = nice-to-have.
+- Prerequisite for every test: cookie consent banner dismissed (handled at fixture level, once per browser context).
+- "Inline in section" = message rendered within that hash section on the same page (no navigation, no backend).
 
-- One unique account per run: `practicehub.test.<timestamp>@gmail.com` (see site-notes §Test data strategy).
-- Authenticated tests get their session from a fixture that registers first and deletes the account in teardown via Profile → Delete Account (accepts the JS confirm dialog). Destructive tests (PROF_03, JRN_01) own their whole lifecycle inside one test.
-- Recon residue: `david.evans+qa2026@gmail.com` — delete it before Phase 3 starts so no unknown accounts linger.
+## Test data
 
-## Register (`/register`) → `Pages/Register/`, `RegisterCoordinator`
+| Data | Value | Source |
+|------|-------|--------|
+| Login username / password | `tester` / `password123` | shown on the `#forms` UI |
+| Valid Indian phone | 10 digits after the fixed +91 prefix | site hint text |
+| Registration country | any of ~40 options, e.g. Australia | dropdown in `#forms` |
 
-| ID | Test | Type | Expected result | Pri |
-|----|------|------|-----------------|-----|
-| REG_01 | Submit valid name + email + password | happy | No error shown; user ends logged in (nav shows Profile / Log Out) or lands on login — record the actual redirect, resolves open question 1 | P1 |
-| REG_02 | Submit completely empty form | negative | `#register-error` visible with required-field messages for name, email, password | P1 |
-| REG_03 | Fill only name + email, leave password blank, submit | negative | Error shown naming the missing field; no exception/crash | P2 |
-| REG_04 | Submit malformed email (`not-an-email`) | negative | Client-side validation error shown before any POST (site does JS validation) | P2 |
-| REG_05 | Register twice with the same email | boundary | Second attempt either rejected as duplicate or succeeds — record observed behavior, resolves open question 3 | P3 |
+---
 
-## Login (`/login`) → `Pages/Login/`, `LoginCoordinator`
+## #inputs — Text Inputs (initial phase)
 
-Requires a known account (fixture-registered, or the residue account until it's deleted).
+| ID | Scenario | Steps | Expected | Priority |
+|----|----------|-------|----------|----------|
+| INP-01 | Type into Text Input | type "Hello World" | input value reads back as typed | P0 |
+| INP-02 | Email Input accepts valid email | type `user@example.com` | value read back; no error shown | P0 |
+| INP-03 | Password hidden by default, toggle reveals | type password → click Show Password | characters visible after toggle, match typed text | P1 |
+| INP-04 | Number Input round-trip | set `42` | value reads back as 42 | P1 |
+| INP-05 | Date Input round-trip | set a known date (e.g. `2026-09-08`) | value reads back unchanged | P1 |
+| INP-06 | Time Input round-trip | set a known time (e.g. `14:30`) | value reads back unchanged | P2 |
+| INP-07 | Search Input type + clear | type query, then clear | value present while typing, empty after clear | P1 |
+| INP-08 | Phone Input valid entry | enter 10 digits (prefix is fixed +91) | accepted as a valid Indian number; hint text "Enter an Indian phone number" visible | P0 |
+| INP-09 | Phone Input invalid length | enter 5 digits / 12 digits | not treated as valid | P1 |
+| INP-10 | Textarea multi-line content | type two lines of text | both lines retained in value | P1 |
+| INP-11 | Read-only input is protected | attempt to type into it | original value unchanged; element reports readonly | P0 |
+| INP-12 | Disabled input is inert | check state, attempt interaction | element reports disabled; cannot be typed into | P0 |
+| INP-13 | Type & See Output live echo | type characters one at a time | echoed output area matches typed text after each keystroke | P0 |
 
-| ID | Test | Type | Expected result | Pri |
-|----|------|------|-----------------|-----|
-| LOG_01 | Submit valid credentials | happy | Navigates to `/profile`; nav switches to logged-in state (Profile + Log Out links) | P1 |
-| LOG_02 | Submit empty form | negative | Required-field errors shown; no navigation | P1 |
-| LOG_03 | Unknown email + any password | negative | `#login-error` visible with "Invalid email or password." text — assert visibility and text, not just element existence (site-notes §Gotcha) | P1 |
-| LOG_04 | Known email + wrong password | negative | Error shown; record exact wording to resolve open question 4 (expected identical message if the site avoids user enumeration) | P2 |
+## #forms — Login & Registration Forms (initial phase)
 
-## Search (`/search?query=…`) → `Pages/Search/`, `SearchCoordinator`
+### Login form
 
-No auth required.
+| ID | Scenario | Steps | Expected | Priority |
+|----|----------|-------|----------|----------|
+| FRM-01 | Login happy path | enter `tester` / `password123`, click Login | success message inline in section; no error messages | P0 |
+| FRM-02 | Login wrong password | enter `tester` / `wrongpass`, click Login | error message shown; no success message | P0 |
+| FRM-03 | Login empty required fields | submit with username and/or password empty | validation error(s) shown for the missing field(s) | P0 |
+| FRM-04 | Login password show/hide toggle | type password, click toggle | visibility flips; revealed text matches typed value | P1 |
+| FRM-05 | Forgot password modal (stretch) | click "Forgot password?" → enter `tester` → confirm | modal opens; reveals stored password for the username; can be closed | P2 |
 
-| ID | Test | Type | Expected result | Pri |
-|----|------|------|-----------------|-----|
-| SRCH_01 | Submit a common term (e.g. `a` — site has 200+ matching records) | happy | Heading `Results for '<query>'` visible; results list non-empty, items are links | P1 |
-| SRCH_02 | Submit gibberish (`zzqx9wv8y`) | empty state | `<p>No results found.</p>` visible; no result items rendered | P1 |
-| SRCH_03 | Submit empty query | boundary | Record observed behavior (client blocks submit or server returns all/none) — document in site-notes, then assert it | P3 |
+### Registration form
 
-## Profile (`/profile`) → `Pages/Profile/`, `ProfileCoordinator`
+| ID | Scenario | Steps | Expected | Priority |
+|----|----------|-------|----------|----------|
+| FRM-06 | Register happy path | fill first name, last name, valid email, pick a country → click Register | success message inline in section; no errors | P0 |
+| FRM-07 | Register empty required fields | click Register with nothing filled | validation error(s) shown for required field(s) | P0 |
+| FRM-08 | Clear button resets form | fill all fields → click Clear | every field back to empty / default country selection | P1 |
+| FRM-09 | Country dropdown selection | select a specific country (e.g. Australia) | selection retained and readable after Register attempt or re-read | P1 |
 
-Auth required; uses the fixture account.
+---
 
-| ID | Test | Type | Expected result | Pri |
-|----|------|------|-----------------|-----|
-| PROF_01 | Open `/profile` while logged in | happy | Account email visible; Log Out and Delete Account buttons present | P1 |
-| PROF_02 | Click Log Out | happy | Nav reverts to logged-out state (Login / Sign Up links) | P1 |
-| PROF_03 | Delete Account → accept confirm dialog | destructive | Lands on `/` in logged-out nav; subsequent login with that email fails with "Invalid email or password." — doubles as the teardown flow | P2 |
+## Later sections (draft — finalize when the phase reaches them)
 
-## Home (`/`) → `Pages/Home/`, `HomeCoordinator`
+### #otp-login (`OTP-*`)
 
-No forms; cheap smoke of CTAs only. Existing `SmokeTests.cs` already covers reachability/title — don't duplicate it here.
+- OTP happy path: username + 6-digit code → success message inline.
+- Wrong/short OTP rejected with error shown.
+- Fetch New OTP opens a new tab; Resend OTP refreshes the flow (~30s validity).
+- Multi-tab handling verified (fetch tab opened, closed, main tab still usable).
 
-| ID | Test | Type | Expected result | Pri |
-|----|------|------|-----------------|-----|
-| HOME_01 | Click "Get Started" / "Try Search" CTAs | happy | Navigate to `/register` and `/search` respectively | P2 |
+### #selection (`SEL-*`)
 
-## Journeys (`tests/QaPracticeHub.Tests/Journeys/`) — PLAN items 19–21; cross-page coordinators (item 23) as flows span pages
+- Radio group: selecting one option deselects the others.
+- Checkboxes: multiple selections independent; clear works if present.
+- Single-select dropdown: select + read back.
+- Native multi-select listbox and custom multi-select dropdown: add/remove options, chips reflect state.
+- Range slider / color picker / toggle switch: set value, read it back.
+- Autocomplete: typing filters suggestions; selecting one populates the field.
 
-| ID | Journey | Steps (coordinator calls only) | Pri |
-|----|---------|-------------------------------|-----|
-| JRN_01 | Full account lifecycle | Register unique account → validate logged-in nav → run a search while authenticated → Profile shows email → Delete Account (accept dialog) → login with that email fails | P1 |
-| JRN_02 | Onboarding from home | Home CTA → register form visible → fill + submit valid data → logged in → logout via profile | P2 |
+### #buttons (`BTN-*`)
 
-JRN_01 is the flagship: it exercises all four coordinator types plus `Page.AcceptDialog` handling, and its teardown leaves zero residue.
+- Click Counter increments per click; output area reflects count.
+- Double-click and right-click targets fire their handlers (output area updates).
+- Hover target reacts to hover only.
+- Disabled button is not clickable.
+- Links: next page navigates; download sample file triggers a file download; open popup opens `#practice-popup` in a new tab.
+- Tooltips appear on click and on hover respectively.
 
-## Open questions (site-notes) → which test resolves them
+### #tables (`TBL-*`)
 
-| # | Question | Resolved by |
-|---|----------|-------------|
-| 1 | Where does successful register redirect? | REG_01 — record actual URL, update site-notes |
-| 2 | Password policy / min length | No formal test until known; add a boundary test if REG_04/REG_05 runs reveal one (P3) |
-| 3 | Server-side validation beyond the client JS? | REG_04 + REG_05 — compare client-blocked vs server-rejected behavior |
-| 4 | Wrong-password vs unknown-email error wording | LOG_03 + LOG_04 — record both strings |
+- Sort by name / age via column headers (ascending then descending).
+- Add New User modal: add multiple dynamic rows, set roles, Save Users → row count grows; Cancel discards.
+- Row selection updates "N rows selected" counter.
+- Pagination Prev/Next moves between Page 1 of 2 and back.
 
-## Build order (aligns with PLAN.md phases)
+### #dynamic (`DYN-*`)
 
-1. **Phase 2 first page = Register** — no auth dependency, richest negative coverage; template for all other pages.
-2. Then Login (needs fixture data), Search, Profile in that order of independence.
-3. Phase 3 (items 19–21): JRN_01 + JRN_02; since they span pages, build the cross-page coordinators first (item 23) in `Coordinators/` at Framework root.
-4. P3 items last; each one closes an open question and updates `site-notes.md`.
+- Add list item → appears; remove an item → gone (stale-element handling: re-query, don't cache).
+- Load Data shows loader for ~2s then renders rows; custom-delay variant honors its delay.
+- Tabs switch content panes; only active pane's content is asserted.
+- Iframe content reachable via frame locator.
+
+### #changing-attrs (`CHG-*`)
+
+- Pause/Resume/Reset control the live clock display; speed options change update rate.
+- Status badge cycles and reaches `data-status="ready"` (wait on attribute, not text).
+- Id-flip input: locate by stable `data-testid="flip-id-input"`, never by cached id; typing works across an id flip.
+- Countdown disables then re-enables the button at zero.
+- Mutating link's href changes over time — read current value before asserting navigation target.
+
+### #alerts (`ALR-*`)
+
+- Show Alert → accept dialog → result recorded in section output.
+- Show Confirm → accept and discard produce different recorded results.
+- Prompt Without Validation: any input accepted; cancel handled.
+- Prompt With Validation: invalid/empty rejected, re-prompts until valid or cancelled.
+- Show Toast appears and auto-dismisses without a native dialog.
+
+### #advanced (`ADV-*`)
+
+- Single file upload → filename shown; multiple upload → all filenames listed.
+- Drag-and-drop zone accepts a dropped file (Playwright drag API).
+- Shadow DOM element locatable via piercing locator and interactable.
+- Progress bar −10% / +10% controls change value within bounds.
+
+### #shopping (`SHOP-*`)
+
+- Search filters products; "Showing N products" count matches visible cards.
+- Category filter narrows list; Clear Filters restores full list.
+- Cart: adding items updates count badge and total price; Clear Cart empties it.
+- Buy Now / checkout flow proceeds from a non-empty cart (behavior to confirm live).
+
+### #practice-lab (`LAB-*`)
+
+- Wizard happy path: fill Personal → Next → Address → Next → Review → Submit → success.
+- Back navigation returns with data preserved; step indicators update.
+- Custom date picker: open calendar, pick a day in another month via month nav, field updates.
+- Stale-element demo: click counter works across element re-renders (re-query each time).

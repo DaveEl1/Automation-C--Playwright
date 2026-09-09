@@ -2,6 +2,22 @@ the requirements are for an automation framework
 
 the framework will test https://qapracticehub.com
 
+scope: only these 12 sections of the site are looked at and automated (all on one page, hash anchors — nothing else on the site is in scope):
+- #inputs — Text Inputs
+- #forms — Login & Registration Forms
+- #otp-login — OTP Login
+- #selection — Selection Elements
+- #buttons — Buttons & Links
+- #tables — Tables
+- #dynamic — Dynamic Content
+- #changing-attrs — Changing Attributes
+- #alerts — Alerts, Modals & Popups
+- #advanced — Advanced Elements
+- #shopping — Online Shopping
+- #practice-lab — Automation Practice Lab
+
+the initial phases focus on #inputs and #forms only, to get the framework structure in place. per-section element inventory: docs/site-notes.md
+
 the frameworks purpose is to show a modular design with reusable test code, to show best practices in creating an easy to maintain test framework. the code for each step in the user journey should be independent of any code that performs actions
 
 The code structure will have a separate file for each page or action. 

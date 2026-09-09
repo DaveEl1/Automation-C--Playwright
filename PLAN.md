@@ -62,9 +62,11 @@ One file per base class:
 
 Test catalog with IDs, expected results and priorities: [`docs/test-plan.md`](docs/test-plan.md). Element/behavior facts behind it: [`docs/site-notes.md`](docs/site-notes.md).
 
-## Phase 2 — First page end-to-end (template repeated per page)
+## Phase 2 — First sections end-to-end (`#inputs`, then `#forms`; template repeated per section)
 
-Pick the simplest meaningful page from site notes. Under `Pages/<PageName>/`, one file per layer:
+Scope: the 12 hash-anchored sections listed in `docs/site-notes.md`. Initial focus is `#inputs` (simplest, no cross-section dependencies), then `#forms`.
+
+Start with `#inputs`. Under `Pages/Inputs/`, one file per layer:
 
 - [ ] 13. `<P>Locators.cs : BaseLocators` — one property per element; prefer role/label selectors (`GetByLabel`, `GetByRole`) over CSS/XPath.
 - [ ] 14. `<P>Actor.cs : BaseActor` — small methods, each = one user operation combining actions (e.g., fill email, click submit); no validation here.
@@ -79,14 +81,14 @@ Pick the simplest meaningful page from site notes. Under `Pages/<PageName>/`, on
 - [ ] 20. One journey file per user journey from site notes (e.g., `Journeys/<Journey>.cs`). Each test method = ordered steps calling only coordinators/validators; zero Playwright calls in tests — that is the independence rule enforced by structure.
 - [ ] 21. First journeys (from REQUIREMENTS.md examples): happy-path form submit → no errors; negative: required field left empty → error message shown after submit.
 
-## Phase 4 — Remaining pages & hardening
+## Phase 4 — Remaining sections & hardening
 
-- [ ] 22. Repeat Phase 2 for each remaining page from site notes.
+- [ ] 22. Repeat Phase 2 for each remaining in-scope section (see Scope above).
 - [ ] 23. Cross-page coordinators in `Coordinators/` (Framework root) when a workflow spans multiple pages (e.g., login → open form → submit).
 - [ ] 24. Full run green: `dotnet build`, then `dotnet test`.
 - [ ] 25. `README.md`: how to run, layer table with one-line description + example file per layer; update AGENTS.md Status section as phases complete.
 
-## Definition of done (per page)
+## Definition of done (per section)
 
 - Five files (`<P>Locators/Actor/Validator/Page/Coordinator`), all inheriting the bases
 - ≥ 1 happy-path and ≥ 1 negative journey test exercising it, green under `dotnet test`

@@ -4,6 +4,8 @@
 
 C# (.NET) Playwright test automation framework targeting https://qapracticehub.com (`Microsoft.Playwright` NuGet package, xUnit). The goal is to demonstrate a modular, reusable, maintainable design — code clarity and structure matter as much as passing tests.
 
+Scope: only the 12 hash-anchored sections listed in `docs/site-notes.md` (site is one page with hash anchors; initial phases cover `#inputs` and `#forms` only). Nothing else on the site is automated.
+
 Dependencies are NuGet packages declared in `.csproj` files; there is intentionally no `requirements.txt`. `REQUIREMENTS.md` is the prose spec, not a package list.
 
 ## Architecture rules (from REQUIREMENTS.md)
