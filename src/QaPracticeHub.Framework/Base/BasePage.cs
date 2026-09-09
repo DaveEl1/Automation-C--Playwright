@@ -1,5 +1,3 @@
-using Microsoft.Playwright;
-
 namespace QaPracticeHub.Framework.Base;
 
 public abstract class BasePage<TLocators> where TLocators : BaseLocators
@@ -16,5 +14,5 @@ public abstract class BasePage<TLocators> where TLocators : BaseLocators
         Locators = locators;
     }
 
-    public Task<IResponse?> GoToAsync() => Page.GotoAsync(Url);
+    public Task GoToAsync() => Page.GotoAsync(Url);
 }
