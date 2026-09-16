@@ -12,6 +12,12 @@ public class InputsLocators : BaseLocators
 {
     public InputsLocators(IPage page) : base(page) { }
 
+    /// <summary>The #inputs section container.</summary>
+    public ILocator Section => Page.Locator("#inputs");
+
+    /// <summary>Section heading inside #inputs (H2: "Text Inputs").</summary>
+    public ILocator SectionHeading => Section.GetByRole(AriaRole.Heading, new LocatorGetByRoleOptions { Level = 2 });
+
     /// <summary>Plain text field (label: "Text Input").</summary>
     public ILocator TextInput => Page.ByLabel("Text Input");
 

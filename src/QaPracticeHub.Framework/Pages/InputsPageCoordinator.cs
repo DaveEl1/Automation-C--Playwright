@@ -1,17 +1,18 @@
 using QaPracticeHub.Framework.Base;
+using QaPracticeHub.Framework.Pages.Inputs;
 
 namespace QaPracticeHub.Framework.Pages;
 
 public class InputsPageCoordinator : BaseCoordinator<InputsPage>
 {
-    public InputsPageActor Actor { get; }
+    public InputsActor Actor { get; }
 
-    public InputsPageValidator Validator { get; }
+    public InputsValidator Validator { get; }
 
     public InputsPageCoordinator(InputsPage page) : base(page)
     {
-        Actor = new InputsPageActor(Page.Locators);
-        Validator = new InputsPageValidator(Page.Locators);
+        Actor = new InputsActor(Page.Locators);
+        Validator = new InputsValidator(Page.Locators);
     }
 
     public async Task OpenAsync()
@@ -22,7 +23,7 @@ public class InputsPageCoordinator : BaseCoordinator<InputsPage>
 
     public async Task EnterDetailsAsync(string name, string email)
     {
-        await Actor.TypeNameAsync(name);
-        await Actor.TypeEmailAsync(email);
+        await Actor.EnterTextAsync(name);
+        await Actor.EnterEmailAsync(email);
     }
 }
