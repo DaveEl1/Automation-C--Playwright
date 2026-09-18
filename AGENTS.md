@@ -2,9 +2,9 @@
 
 ## Project
 
-C# (.NET) Playwright test automation framework targeting https://qapracticehub.com (`Microsoft.Playwright` NuGet package, xUnit). The goal is to demonstrate a modular, reusable, maintainable design — code clarity and structure matter as much as passing tests.
+C# (.NET) Playwright test automation framework targeting the local SPA "Reach Catalog" at http://localhost:5173/ (`Microsoft.Playwright` NuGet package, xUnit). The goal is to demonstrate a modular, reusable, maintainable design — code clarity and structure matter as much as passing tests.
 
-Scope: only the 12 hash-anchored sections listed in `docs/site-notes.md` (site is one page with hash anchors; initial phases cover `#inputs` and `#forms` only). Nothing else on the site is automated.
+Scope: only the four client-side sections of the site — Home, Products, Forms, UI Elements — as documented in `docs/site-notes.md`. Nothing else on the site is automated. Test cases and phasing live in `docs/test-plan.md`.
 
 Dependencies are NuGet packages declared in `.csproj` files; there is intentionally no `requirements.txt`. `REQUIREMENTS.md` is the prose spec, not a package list.
 
@@ -40,4 +40,6 @@ Dependencies are NuGet packages declared in `.csproj` files; there is intentiona
 
 ## Status
 
-Phase 0 done: solution `Automation.slnx`, projects under `src/` + `tests/`, Playwright 1.62.0 wired, Chromium installed, smoke tests green (`tests/QaPracticeHub.Tests/SmokeTests.cs`). Phase 1 done: base classes in `src/QaPracticeHub.Framework/Base/` — `BaseLocators`, generic `BasePage<TLocators>` / `BaseActor<TLocators>` / `BaseValidator<TLocators>`, `ValidationResult`, `BaseCoordinator<TPage>`, and static action helpers in `Base/Actions/`. Next phase per `PLAN.md`: first page end-to-end (items 13–18).
+Target is the local SPA "Reach Catalog" at http://localhost:5173/; `docs/site-notes.md` documents all four sections (locators, fields, observed behavior) and `docs/test-plan.md` holds the phased test cases.
+
+Phase 0 done: solution `Automation.slnx`, projects under `src/` + `tests/`, Playwright 1.62.0 wired, Chromium installed, smoke tests green (`tests/QaPracticeHub.Tests/SmokeTests.cs`). Phase 1 done: base classes in `src/QaPracticeHub.Framework/Base/` — `BaseLocators`, generic `BasePage<TLocators>` / `BaseActor<TLocators>` / `BaseValidator<TLocators>`, `ValidationResult`, `BaseCoordinator<TPage>`, and static action helpers in `Base/Actions/`. Next phase per `PLAN.md` + `docs/test-plan.md`: Phase 2, TC-UIE-01 — UI Elements > Basic Elements > Text Field: populate the input box (`ui-text-field`) and validate its output box (`ui-output-text-field`) contains the entered text.
