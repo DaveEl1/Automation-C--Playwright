@@ -37,4 +37,23 @@ public class UiElementsTests : IAsyncLifetime
         Assert.True(result.Passed, $"Expected output to contain the entered text. {result.Message}");
         await page.CloseAsync();
     }
+
+    [Fact]
+    public async Task TextArea_UpdatesWithEnteredText()
+    {
+        //TODO: Implement this test
+    }
+
+    [Fact]
+    public async Task Click_Counter_Button_UpdatesCounter()
+    {
+        //TODO: Implement this test
+    }
+
+    [Fact]
+    public async Task Checkbox_Button_UpdatesCheckedStatus()
+    {
+        //TODO: Implement this test
+    }
+
 }
