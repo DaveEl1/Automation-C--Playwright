@@ -12,4 +12,8 @@ public static class PageFactory
     /// <summary>Opens a fresh page in the given context and wraps it.</summary>
     public static async Task<IPage> CreateAsync(Microsoft.Playwright.IBrowserContext context)
         => Wrap(await context.NewPageAsync());
+
+    /// <summary>Opens a fresh page on the given browser and wraps it.</summary>
+    public static async Task<IPage> CreateAsync(Microsoft.Playwright.IBrowser browser)
+        => Wrap(await browser.NewPageAsync());
 }

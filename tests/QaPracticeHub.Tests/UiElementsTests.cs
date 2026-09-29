@@ -1,4 +1,6 @@
 ﻿using Microsoft.Playwright;
+using QaPracticeHub.Framework;
+using QaPracticeHub.Framework.Pages.UIElements;
 
 namespace QaPracticeHub.Tests;
 
@@ -22,16 +24,18 @@ public class UiElementsTests : IAsyncLifetime
         _playwright.Dispose();
     }
 
-    public async Task Practice_Hub_Ui_Elements_ToxtBox()
+    [Fact]
+    public async Task Practice_Hub_Ui_Elements_TextBox()
     {
-        //TODO: refactor this to a reusable method in the framework
-        IPage page = await _browser.NewPageAsync();
-        IResponse? response = await page.GotoAsync("http://localhost:5173/");
-        Assert.NotNull(response);
-        Assert.Equal(200, response.Status);
-        //TODO:goto the UI Elements page, from UiElementsPage.cs
+        var page = await PageFactory.CreateAsync(_browser);
+        var uiElements = new UiElementsPage(page, new UiElementsLocators(page));
+        await uiElements.GoToAsync();
 
-        //TODO:populate the text box with some text, and assert that the text is present in the text box from a method like GetTextBoxValue() in UiElementsPage.cs
+        const string enteredText = "Hello from Playwright";
+        await uiElements.EnterTextBoxTextAsync(enteredText);
+
+        var actual = await uiElements.GetTextBoxValueAsync();
+        Assert.Contains(enteredText, actual);
 
         await page.CloseAsync();
     }
