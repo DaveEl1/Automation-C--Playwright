@@ -1,0 +1,13 @@
+using QaPracticeHub.Framework.Base;
+using QaPracticeHub.Framework.Base.Actions;
+
+namespace QaPracticeHub.Framework.Pages.UIElements;
+
+public class UiElementsActor : BaseActor<UiElementsLocators>
+{
+    public UiElementsActor(UiElementsLocators locators) : base(locators)
+    {
+    }
+
+    public Task PopulateTextFieldAsync(string text) => TypeTextAction.TypeAsync(Locators.TextFieldInput, text);
+}

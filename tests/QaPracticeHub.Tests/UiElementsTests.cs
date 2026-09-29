@@ -1,12 +1,14 @@
 ﻿using Microsoft.Playwright;
 using QaPracticeHub.Framework;
+using QaPracticeHub.Framework.Base;
 using QaPracticeHub.Framework.Pages.UIElements;
+using Xunit;
 
 namespace QaPracticeHub.Tests;
 
 public class UiElementsTests : IAsyncLifetime
 {
-        private IPlaywright _playwright = null!;
+    private IPlaywright _playwright = null!;
     private IBrowser _browser = null!;
 
     public async Task InitializeAsync()
@@ -25,19 +27,14 @@ public class UiElementsTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Practice_Hub_Ui_Elements_TextBox()
+    public async Task TextField_EchoesEnteredText()
     {
-        var page = await PageFactory.CreateAsync(_browser);
-        var uiElements = new UiElementsPage(page, new UiElementsLocators(page));
-        await uiElements.GoToAsync();
+        QaPracticeHub.Framework.IPage page = await PageFactory.CreateAsync(_browser);
+        UiElementsCoordinator coordinator = new(new UiElementsPage(page));
 
-        const string enteredText = "Hello from Playwright";
-        await uiElements.EnterTextBoxTextAsync(enteredText);
+        ValidationResult result = await coordinator.RunTextFieldWorkflowAsync("Hello, UI Elements!");
 
-        var actual = await uiElements.GetTextBoxValueAsync();
-        Assert.Contains(enteredText, actual);
-
+        Assert.True(result.Passed, $"Expected output to contain the entered text. {result.Message}");
         await page.CloseAsync();
     }
 }
-

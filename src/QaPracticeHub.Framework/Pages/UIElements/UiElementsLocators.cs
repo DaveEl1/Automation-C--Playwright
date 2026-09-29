@@ -10,7 +10,7 @@ public class UiElementsLocators : BaseLocators
 
     public UiElementsLocators(IPage page) : base(page)
     {
-        TextFieldInput = Page.ByTestId("ui-text-field");
-        TextFieldOutput = Page.ByTestId("ui-output-text-field");
+        TextFieldInput = Page.Locator("[data-testid=ui-text-field]");
+        TextFieldOutput = Page.Locator("[data-testid=ui-output-text-field]");
     }
 }

@@ -19,7 +19,7 @@ Solution, Playwright wiring, Chromium install, browser-launch + homepage-load sm
 
 `BaseLocators`, `BasePage<T>`, `BaseActor<T>`, `BaseValidator<T>`, `ValidationResult`, `BaseCoordinator<T>`, static action helpers in `Base/Actions/`.
 
-### Phase 2 — UI Elements: Basic Elements (next)
+### Phase 2 — UI Elements: Basic Elements (in progress)
 
 | ID | Block | Steps | Expected | Status |
 |---|---|---|---|---|
