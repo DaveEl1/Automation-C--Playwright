@@ -18,14 +18,11 @@ public class UiElementsLocators : BaseLocators
     {
         TextFieldInput = Page.Locator("[data-testid=ui-text-field]");
         TextFieldOutput = Page.Locator("[data-testid=ui-output-text-field]");
-        TextAreaInput = ElementBlock("Text area").Locator("textarea");
-        TextAreaOutput = ElementBlock("Text area").Locator(".output-box");
-        CounterButton = ElementBlock("Click counter button").Locator("button");
-        CounterOutput = ElementBlock("Click counter button").Locator(".output-box");
+        TextAreaInput = Page.Locator("[data-testid=ui-text-area]");
+        TextAreaOutput = Page.Locator("[data-testid=ui-text-area-output]");
+        CounterButton = Page.Locator("[data-testid=ui-click-counter-button]");
+        CounterOutput = Page.Locator("[data-testid=ui-click-counter-output]");
         SingleCheckbox = Page.Locator("[data-testid=ui-single-checkbox]");
         SingleCheckboxOutput = Page.Locator("[data-testid=ui-output-single-checkbox]");
     }
-
-    private ILocator ElementBlock(string title) =>
-        Page.Locator("section.ui-element-block", new() { Has = Page.Locator("h3", new() { HasTextString = title }) });
 }
