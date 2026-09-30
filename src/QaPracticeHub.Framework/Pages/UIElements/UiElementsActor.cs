@@ -12,4 +12,10 @@ public class UiElementsActor : BaseActor<UiElementsLocators>
     public Task PopulateTextFieldAsync(string text) => TypeTextAction.TypeAsync(Locators.TextFieldInput, text);
 
     public Task PopulateTextAreaAsync(string text) => TypeTextAction.TypeAsync(Locators.TextAreaInput, text);
+
+    public Task ClickCounterButtonAsync() => ClickAction.ClickAsync(Locators.CounterButton);
+
+    public Task CheckSingleCheckboxAsync() => ToggleAction.CheckAsync(Locators.SingleCheckbox);
+
+    public Task UncheckSingleCheckboxAsync() => ToggleAction.UncheckAsync(Locators.SingleCheckbox);
 }

@@ -54,13 +54,25 @@ public class UiElementsTests : IAsyncLifetime
     [Fact]
     public async Task Click_Counter_Button_UpdatesCounter()
     {
-        //TODO: Implement this test
+        QaPracticeHub.Framework.IPage page = await PageFactory.CreateAsync(_browser);
+        UiElementsCoordinator coordinator = new(new UiElementsPage(page));
+
+        const int clicks = 3;
+        ValidationResult result = await coordinator.RunCounterWorkflowAsync(clicks);
+
+        Assert.True(result.Passed, $"Expected output to show 'Clicked {clicks} times'. {result.Message}");
+        await page.CloseAsync();
     }
 
     [Fact]
     public async Task Checkbox_Button_UpdatesCheckedStatus()
     {
-        //TODO: Implement this test
-    }
+        QaPracticeHub.Framework.IPage page = await PageFactory.CreateAsync(_browser);
+        UiElementsCoordinator coordinator = new(new UiElementsPage(page));
 
+        ValidationResult result = await coordinator.RunSingleCheckboxWorkflowAsync();
+
+        Assert.True(result.Passed, $"Expected output to track checked state both ways. {result.Message}");
+        await page.CloseAsync();
+    }
 }

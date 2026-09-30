@@ -26,4 +26,27 @@ public class UiElementsCoordinator : BaseCoordinator<UiElementsPage>
         await _actor.PopulateTextAreaAsync(text);
         return await _validator.ValidateTextAreaCharacterCountAsync(text);
     }
+
+    public async Task<ValidationResult> RunCounterWorkflowAsync(int clicks)
+    {
+        await Page.GoToAsync();
+        for (int i = 0; i < clicks; i++)
+        {
+            await _actor.ClickCounterButtonAsync();
+        }
+        return await _validator.ValidateCounterOutputAsync(clicks);
+    }
+
+    public async Task<ValidationResult> RunSingleCheckboxWorkflowAsync()
+    {
+        await Page.GoToAsync();
+        await _actor.CheckSingleCheckboxAsync();
+        ValidationResult checkedResult = await _validator.ValidateCheckboxStatusAsync(true);
+        if (!checkedResult.Passed)
+        {
+            return checkedResult;
+        }
+        await _actor.UncheckSingleCheckboxAsync();
+        return await _validator.ValidateCheckboxStatusAsync(false);
+    }
 }

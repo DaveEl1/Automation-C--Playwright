@@ -16,6 +16,15 @@ public class UiElementsValidator : BaseValidator<UiElementsLocators>
     public Task<ValidationResult> ValidateTextAreaCharacterCountAsync(string enteredText) =>
         ValidateOutputEqualsAsync(Locators.TextAreaOutput, $"{enteredText.Length} characters");
 
+    public Task<ValidationResult> ValidateCounterOutputAsync(int clicks)
+    {
+        string expected = clicks == 1 ? "Clicked 1 time" : $"Clicked {clicks} times";
+        return ValidateOutputEqualsAsync(Locators.CounterOutput, expected);
+    }
+
+    public Task<ValidationResult> ValidateCheckboxStatusAsync(bool isChecked) =>
+        ValidateOutputEqualsAsync(Locators.SingleCheckboxOutput, isChecked ? "Checked" : "Unchecked");
+
     private async Task<ValidationResult> ValidateOutputEqualsAsync(ILocator output, string expected)
     {
         string actual = await ReadTextAction.GetInnerTextAsync(output);
