@@ -41,7 +41,14 @@ public class UiElementsTests : IAsyncLifetime
     [Fact]
     public async Task TextArea_UpdatesWithEnteredText()
     {
-        //TODO: Implement this test
+        QaPracticeHub.Framework.IPage page = await PageFactory.CreateAsync(_browser);
+        UiElementsCoordinator coordinator = new(new UiElementsPage(page));
+
+        string text = "Hello, Text Area!";
+        ValidationResult result = await coordinator.RunTextAreaWorkflowAsync(text);
+
+        Assert.True(result.Passed, $"Expected output to show '{text.Length} characters'. {result.Message}");
+        await page.CloseAsync();
     }
 
     [Fact]

@@ -17,6 +17,13 @@ public class UiElementsCoordinator : BaseCoordinator<UiElementsPage>
     {
         await Page.GoToAsync();
         await _actor.PopulateTextFieldAsync(text);
-        return await _validator.ValidateOutputContainsAsync(text);
+        return await _validator.ValidateTextFieldOutputContainsAsync(text);
+    }
+
+    public async Task<ValidationResult> RunTextAreaWorkflowAsync(string text)
+    {
+        await Page.GoToAsync();
+        await _actor.PopulateTextAreaAsync(text);
+        return await _validator.ValidateTextAreaCharacterCountAsync(text);
     }
 }

@@ -62,13 +62,14 @@ Nav buttons — **no `data-testid` or ids**, locate by role + name:
 
 ## UI Elements (`/ui-elements`)
 
-**Every control and its output box has a `data-testid`.** Layout: three groups under `h2` — Basic Elements, Selection Controls, Composite Widgets. Each block is a `section.ui-element-block` with an `h3` title, the control(s), and a live output box (`p.output-box`) that renders as `Output: <value>` (empty value → `Output: `).
+**Every control and its output box has a `data-testid`.** Layout: three groups under `h2` — Basic Elements, Selection Controls, Composite Widgets. Each block is a `section.ui-element-block` with an `h3` title, the control(s), and a live output box (`p.output-box`) that renders as `Output: <value>` (empty value → `Output: `; the Text Area block instead shows `<n> characters`).
 
 ### Basic Elements
 
 | Block (h3) | Control | Output box |
 |---|---|---|
 | Text Field (Input Box) | `input#textField[data-testid=ui-text-field]`, placeholder "Type here" | `[data-testid=ui-output-text-field]` — mirrors typed text live; verified: typing "Hello World 123" yields `Output: Hello World 123` |
+| Text Area | `textarea[data-testid=ui-text-area]` rows 4, placeholder "Write a message..." | `[data-testid=ui-output-text-area]` — shows `<n> characters` (character count of the entered value), not an echo of the text; verified: typing "Hello World 123" yields `15 characters` |
 | Number Input | `input#numberField[data-testid=ui-number-input]` type number, min 0 max 100 step 1, default 50 | `[data-testid=ui-output-number-input]` |
 | Password Field | `input#passwordField[data-testid=ui-password-field]` type password | `[data-testid=ui-output-password-field]` |
 | Checkbox | `input#checkboxToggle[data-testid=ui-checkbox-toggle]`, checked by default, label "Enable notifications" | `[data-testid=ui-output-checkbox-toggle]` |
@@ -89,7 +90,6 @@ Nav buttons — **no `data-testid` or ids**, locate by role + name:
 |---|---|---|
 | Color Picker | `input#colorPicker[data-testid=ui-color-picker]` type color, default #3b82f6 | `[data-testid=ui-output-color-picker]` |
 | File Upload | `input#fileUpload[data-testid=ui-file-upload]` type file, accept `.txt,.csv,.json`, button "Choose file" | `[data-testid=ui-output-file-upload]` |
-| Textarea | `textarea#textareaInput[data-testid=ui-textarea-input]` rows 4 | `[data-testid=ui-output-textarea-input]` |
 | Range Input | `input#rangeInput[data-testid=ui-range-input]` range 0–10, default 5 | `[data-testid=ui-output-range-input]` |
 | Time Picker | `input#timePicker[data-testid=ui-time-picker]` type time, default 12:30 | `[data-testid=ui-output-time-picker]` |
 
