@@ -13,6 +13,7 @@ public class UiElementsLocators : BaseLocators
     public ILocator CounterOutput { get; }
     public ILocator SingleCheckbox { get; }
     public ILocator SingleCheckboxOutput { get; }
+    public ILocator MultiCheckboxesOutput { get; }
 
     public UiElementsLocators(IPage page) : base(page)
     {
@@ -24,5 +25,12 @@ public class UiElementsLocators : BaseLocators
         CounterOutput = Page.Locator("[data-testid=ui-click-counter-output]");
         SingleCheckbox = Page.Locator("[data-testid=ui-single-checkbox]");
         SingleCheckboxOutput = Page.Locator("[data-testid=ui-output-single-checkbox]");
+        MultiCheckboxesOutput = Page.Locator("[data-testid=ui-multi-checkboxes-output]");
     }
+
+    public ILocator MultiCheckbox(string option) =>
+        Page.Locator($"[data-testid=ui-multi-checkbox-{Slug(option)}]");
+
+    private static string Slug(string option) =>
+        string.Join('-', option.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
 }

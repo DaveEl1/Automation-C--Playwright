@@ -49,4 +49,41 @@ public class UiElementsCoordinator : BaseCoordinator<UiElementsPage>
         await _actor.UncheckSingleCheckboxAsync();
         return await _validator.ValidateCheckboxStatusAsync(false);
     }
+
+    public async Task<ValidationResult> RunMultiCheckboxWorkflowAsync()
+    {
+        await Page.GoToAsync();
+
+        ValidationResult result = await _validator.ValidateMultiCheckboxesOutputAsync(Array.Empty<string>());
+        if (!result.Passed)
+        {
+            return result;
+        }
+
+        await _actor.CheckMultiCheckboxAsync("Email");
+        await _actor.CheckMultiCheckboxAsync("SMS");
+        result = await _validator.ValidateMultiCheckboxesOutputAsync(new[] { "Email", "SMS" });
+        if (!result.Passed)
+        {
+            return result;
+        }
+
+        await _actor.UncheckMultiCheckboxAsync("SMS");
+        result = await _validator.ValidateMultiCheckboxesOutputAsync(new[] { "Email" });
+        if (!result.Passed)
+        {
+            return result;
+        }
+
+        await _actor.CheckMultiCheckboxAsync("Push notifications");
+        result = await _validator.ValidateMultiCheckboxesOutputAsync(new[] { "Email", "Push notifications" });
+        if (!result.Passed)
+        {
+            return result;
+        }
+
+        await _actor.UncheckMultiCheckboxAsync("Email");
+        await _actor.UncheckMultiCheckboxAsync("Push notifications");
+        return await _validator.ValidateMultiCheckboxesOutputAsync(Array.Empty<string>());
+    }
 }

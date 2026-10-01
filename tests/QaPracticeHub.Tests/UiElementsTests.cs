@@ -75,4 +75,16 @@ public class UiElementsTests : IAsyncLifetime
         Assert.True(result.Passed, $"Expected output to track checked state both ways. {result.Message}");
         await page.CloseAsync();
     }
+
+    [Fact]
+    public async Task MultiCheckbox__UpdatesCheckedStatus()
+    {
+        QaPracticeHub.Framework.IPage page = await PageFactory.CreateAsync(_browser);
+        UiElementsCoordinator coordinator = new(new UiElementsPage(page));
+
+        ValidationResult result = await coordinator.RunMultiCheckboxWorkflowAsync();
+
+        Assert.True(result.Passed, $"Expected output to track the selected checkboxes. {result.Message}");
+        await page.CloseAsync();
+    }
 }

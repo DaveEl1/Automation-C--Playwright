@@ -25,6 +25,14 @@ public class UiElementsValidator : BaseValidator<UiElementsLocators>
     public Task<ValidationResult> ValidateCheckboxStatusAsync(bool isChecked) =>
         ValidateOutputEqualsAsync(Locators.SingleCheckboxOutput, isChecked ? "Checked" : "Unchecked");
 
+    public Task<ValidationResult> ValidateMultiCheckboxesOutputAsync(IEnumerable<string> selectedOptions)
+    {
+        string expected = selectedOptions.Any()
+            ? $"Selected: {string.Join(", ", selectedOptions)}"
+            : "Nothing selected";
+        return ValidateOutputEqualsAsync(Locators.MultiCheckboxesOutput, expected);
+    }
+
     private async Task<ValidationResult> ValidateOutputEqualsAsync(ILocator output, string expected)
     {
         string actual = await ReadTextAction.GetInnerTextAsync(output);
