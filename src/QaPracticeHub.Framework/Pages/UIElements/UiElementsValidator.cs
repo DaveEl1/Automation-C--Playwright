@@ -28,7 +28,17 @@ public class UiElementsValidator : BaseValidator<UiElementsLocators>
     private async Task<ValidationResult> ValidateOutputEqualsAsync(ILocator output, string expected)
     {
         string actual = await ReadTextAction.GetInnerTextAsync(output);
-        return new ValidationResult(actual == expected, $"Expected '{expected}' but found '{actual}'.");
+        return new ValidationResult(NormalizeOutput(actual) == expected, $"Expected '{expected}' but found '{actual}'.");
+    }
+
+    private static string NormalizeOutput(string text)
+    {
+        const string prefix = "Output:";
+        if (text.StartsWith(prefix, StringComparison.Ordinal))
+        {
+            text = text.Substring(prefix.Length).TrimStart();
+        }
+        return text;
     }
 
     private async Task<ValidationResult> ValidateOutputContainsAsync(ILocator output, string expected)
