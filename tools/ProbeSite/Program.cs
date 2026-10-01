@@ -1,28 +1,53 @@
 using Microsoft.Playwright;
 
-var pw = await Playwright.CreateAsync();
-await using var browser = await pw.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
+var playwright = await Playwright.CreateAsync();
+await using var browser = await playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
 var page = await (await browser.NewContextAsync()).NewPageAsync();
 
-await page.GotoAsync("http://localhost:5173/", new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
-await page.Locator("button, a", new() { HasText = "UI Elements" }).First.ClickAsync();
-await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
-
-var testids = page.Locator("[data-testid]");
-int tc = await testids.CountAsync();
-Console.WriteLine($"elements with data-testid: {tc}");
-for (int i = 0; i < tc; i++)
+async Task Dump(string label)
 {
-    var el = testids.Nth(i);
-    string tag = await el.EvaluateAsync<string>("el => el.tagName.toLowerCase()");
-    string tid = await el.EvaluateAsync<string>("el => el.getAttribute('data-testid')");
-    Console.WriteLine($"  <{tag}> data-testid='{tid}'");
+    Console.WriteLine($"===== {label} =====");
+    var alerts = await page.Locator("[role='alert'], [role='status']").AllInnerTextsAsync();
+    foreach (var a in alerts)
+        if (!string.IsNullOrWhiteSpace(a))
+            Console.WriteLine("  feedback: " + string.Join(" | ", a.Split('\n').Where(s => !string.IsNullOrWhiteSpace(s))));
+
+    var h2s = await page.Locator("h2").AllInnerTextsAsync();
+    Console.WriteLine("  h2s: " + string.Join(", ", h2s.Where(h => !string.IsNullOrWhiteSpace(h)).Take(6)));
+
+    var signInSection = page.Locator("section.form-section", new() { HasText = "Sign in" });
+    if (await signInSection.CountAsync() > 0)
+        Console.WriteLine("  sign-in section: " + string.Join(" / ", (await signInSection.First.InnerTextAsync()).Split('\n').Where(s => !string.IsNullOrWhiteSpace(s))));
 }
 
-var field = page.Locator("[data-testid=ui-text-field]");
-await field.FillAsync("Hello World 123");
-string outputText = await page.Locator("[data-testid=ui-output-text-field]").InnerTextAsync();
-Console.WriteLine($"output box text: '{outputText}'");
+async Task SignIn(string email, string password)
+{
+    await page.FillAsync("#login-email", email);
+    await page.FillAsync("#login-password", password);
+    await page.GetByRole(AriaRole.Button, new() { Name = "Sign in" }).ClickAsync();
+    await page.WaitForTimeoutAsync(500);
+}
 
-await browser.CloseAsync();
+await page.GotoAsync("http://localhost:5173/");
+await page.GetByRole(AriaRole.Button, new() { Name = "Forms" }).ClickAsync();
+await page.WaitForSelectorAsync("#login-email", new() { Timeout = 10_000 });
+
+await SignIn("qa@example.com", "password123");
+await Dump("A: valid credentials");
+
+// reset by reloading the Forms section fresh
+await page.GotoAsync("http://localhost:5173/");
+await page.GetByRole(AriaRole.Button, new() { Name = "Forms" }).ClickAsync();
+await page.WaitForSelectorAsync("#login-email", new() { Timeout = 10_000 });
+
+await SignIn("qa@example.com", "x");
+await Dump("B: short password");
+
+await page.GotoAsync("http://localhost:5173/");
+await page.GetByRole(AriaRole.Button, new() { Name = "Forms" }).ClickAsync();
+await page.WaitForSelectorAsync("#login-email", new() { Timeout = 10_000 });
+
+await SignIn("", "");
+await Dump("C: empty fields");
+
 Console.WriteLine("DONE");
