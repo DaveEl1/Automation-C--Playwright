@@ -2,25 +2,8 @@ using Microsoft.Playwright;
 
 namespace QaPracticeHub.Tests;
 
-public class SmokeTests : IAsyncLifetime
+public class SmokeTests : PlaywrightTestBase
 {
-    private IPlaywright _playwright = null!;
-    private IBrowser _browser = null!;
-
-    public async Task InitializeAsync()
-    {
-        _playwright = await Playwright.CreateAsync();
-        _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions
-        {
-            Headless = false,
-        });
-    }
-
-    public async Task DisposeAsync()
-    {
-        await _browser.CloseAsync();
-        _playwright.Dispose();
-    }
 
     [Fact]
     public async Task Chromium_Launches_Headless()
