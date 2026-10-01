@@ -43,11 +43,19 @@ public class UiElementsTests : PlaywrightTestBase
     }
 
     [Fact]
-    public async Task MultiCheckbox__UpdatesCheckedStatus()
+    public async Task MultiCheckbox_UpdatesCheckedStatus()
     {
         ValidationResult result = await WithUiElementsCoordinatorAsync(coordinator => coordinator.RunMultiCheckboxWorkflowAsync());
 
         Assert.True(result.Passed, $"Expected output to track the selected checkboxes. {result.Message}");
+    }
+
+    [Fact]
+    public async Task RadioGroup_UpdatesCheckedStatus()
+    {
+        ValidationResult result = await WithUiElementsCoordinatorAsync(coordinator => coordinator.RunRadioGroupWorkflowAsync());
+
+        Assert.True(result.Passed, $"Expected output to track the selected radio option. {result.Message}");
     }
 
     private async Task<ValidationResult> WithUiElementsCoordinatorAsync(Func<UiElementsCoordinator, Task<ValidationResult>> workflow)

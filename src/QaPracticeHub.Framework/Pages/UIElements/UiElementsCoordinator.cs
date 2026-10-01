@@ -86,4 +86,32 @@ public class UiElementsCoordinator : BaseCoordinator<UiElementsPage>
         await _actor.UncheckMultiCheckboxAsync("Push notifications");
         return await _validator.ValidateMultiCheckboxesOutputAsync(Array.Empty<string>());
     }
+
+    public async Task<ValidationResult> RunRadioGroupWorkflowAsync()
+    {
+        await Page.GoToAsync();
+
+        ValidationResult result = await _validator.ValidateRadioGroupOutputAsync("Monthly");
+        if (!result.Passed)
+        {
+            return result;
+        }
+
+        await _actor.SelectRadioAsync("Quarterly");
+        result = await _validator.ValidateRadioGroupOutputAsync("Quarterly");
+        if (!result.Passed)
+        {
+            return result;
+        }
+
+        await _actor.SelectRadioAsync("Annual");
+        result = await _validator.ValidateRadioGroupOutputAsync("Annual");
+        if (!result.Passed)
+        {
+            return result;
+        }
+
+        await _actor.SelectRadioAsync("Monthly");
+        return await _validator.ValidateRadioGroupOutputAsync("Monthly");
+    }
 }

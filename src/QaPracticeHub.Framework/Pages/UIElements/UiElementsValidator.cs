@@ -33,6 +33,9 @@ public class UiElementsValidator : BaseValidator<UiElementsLocators>
         return ValidateOutputEqualsAsync(Locators.MultiCheckboxesOutput, expected);
     }
 
+    public Task<ValidationResult> ValidateRadioGroupOutputAsync(string selectedOption) =>
+        ValidateOutputEqualsAsync(Locators.RadioGroupOutput, $"Selected: {selectedOption}");
+
     private async Task<ValidationResult> ValidateOutputEqualsAsync(ILocator output, string expected)
     {
         string actual = await ReadTextAction.GetInnerTextAsync(output);

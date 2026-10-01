@@ -22,4 +22,6 @@ public class UiElementsActor : BaseActor<UiElementsLocators>
     public Task CheckMultiCheckboxAsync(string option) => ToggleAction.CheckAsync(Locators.MultiCheckbox(option));
 
     public Task UncheckMultiCheckboxAsync(string option) => ToggleAction.UncheckAsync(Locators.MultiCheckbox(option));
+
+    public Task SelectRadioAsync(string option) => ToggleAction.CheckAsync(Locators.Radio(option));
 }

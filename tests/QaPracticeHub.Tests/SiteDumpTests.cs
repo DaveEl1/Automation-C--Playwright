@@ -2,23 +2,11 @@ using Microsoft.Playwright;
 
 namespace QaPracticeHub.Tests;
 
-public class SiteDumpTests : IAsyncLifetime
+public class SiteDumpTests : PlaywrightTestBase
 {
     private const string OutDir = @"C:\temp\probe-output";
-    private IPlaywright _playwright = null!;
-    private IBrowser _browser = null!;
 
-    public async Task InitializeAsync()
-    {
-        _playwright = await Playwright.CreateAsync();
-        _browser = await _playwright.Chromium.LaunchAsync(new BrowserTypeLaunchOptions { Headless = true });
-    }
-
-    public async Task DisposeAsync()
-    {
-        await _browser.CloseAsync();
-        _playwright.Dispose();
-    }
+    protected override bool Headless => true;
 
     [Fact]
     public async Task Probe_Site_Structure()
@@ -280,6 +268,29 @@ public class SiteDumpTests : IAsyncLifetime
         sb.AppendLine($"name field value after add: '{nameVal}'");
 
         File.WriteAllText(Path.Combine(OutDir, "probe_products.txt"), sb.ToString());
+    }
+
+    [Fact]
+    public async Task Probe_UiElements_TestIds()
+    {
+        var sb = new System.Text.StringBuilder();
+        IPage page = await _browser.NewPageAsync();
+        await page.GotoAsync("http://localhost:5173/", new PageGotoOptions { WaitUntil = WaitUntilState.NetworkIdle });
+        await page.GetByRole(AriaRole.Button, new() { Name = "UI Elements" }).ClickAsync();
+        await page.WaitForLoadStateAsync(LoadState.NetworkIdle);
+
+        var elements = await page.QuerySelectorAllAsync("[data-testid]");
+        for (int i = 0; i < elements.Count; i++)
+        {
+            var el = elements[i];
+            string tag = await el.EvaluateAsync<string>("el => el.tagName.toLowerCase()");
+            string testId = await el.GetAttributeAsync("data-testid") ?? "";
+            string text = (await el.InnerTextAsync())?.Trim().Replace("\n", " | ") ?? "";
+            if (text.Length > 60) text = text.Substring(0, 60) + "...";
+            sb.AppendLine($"[{i}] <{tag}> {testId} :: '{text}'");
+        }
+
+        File.WriteAllText(Path.Combine(OutDir, "probe_ui_testids.txt"), sb.ToString());
     }
 }
 

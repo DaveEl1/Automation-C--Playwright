@@ -14,6 +14,7 @@ public class UiElementsLocators : BaseLocators
     public ILocator SingleCheckbox { get; }
     public ILocator SingleCheckboxOutput { get; }
     public ILocator MultiCheckboxesOutput { get; }
+    public ILocator RadioGroupOutput { get; }
 
     public UiElementsLocators(IPage page) : base(page)
     {
@@ -26,10 +27,14 @@ public class UiElementsLocators : BaseLocators
         SingleCheckbox = Page.Locator("[data-testid=ui-single-checkbox]");
         SingleCheckboxOutput = Page.Locator("[data-testid=ui-output-single-checkbox]");
         MultiCheckboxesOutput = Page.Locator("[data-testid=ui-multi-checkboxes-output]");
+        RadioGroupOutput = Page.Locator("[data-testid=ui-radio-group-output]");
     }
 
     public ILocator MultiCheckbox(string option) =>
         Page.Locator($"[data-testid=ui-multi-checkbox-{Slug(option)}]");
+
+    public ILocator Radio(string option) =>
+        Page.Locator($"[data-testid=ui-radio-{Slug(option)}]");
 
     private static string Slug(string option) =>
         string.Join('-', option.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));
