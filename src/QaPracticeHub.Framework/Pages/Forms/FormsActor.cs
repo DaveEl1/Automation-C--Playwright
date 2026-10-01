@@ -16,4 +16,14 @@ public class FormsActor : BaseActor<FormsLocators>
     }
 
     public Task SubmitSignInAsync() => ClickAction.ClickAsync(Locators.SignInButton);
+
+    public async Task PopulateRegistrationAsync(string name, string email, string password, string confirm)
+    {
+        await TypeTextAction.TypeAsync(Locators.RegNameInput, name);
+        await TypeTextAction.TypeAsync(Locators.RegEmailInput, email);
+        await TypeTextAction.TypeAsync(Locators.RegPasswordInput, password);
+        await TypeTextAction.TypeAsync(Locators.RegConfirmInput, confirm);
+    }
+
+    public Task SubmitCreateAccountAsync() => ClickAction.ClickAsync(Locators.CreateAccountButton);
 }

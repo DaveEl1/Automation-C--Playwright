@@ -40,7 +40,7 @@ Validation-focused; all forms are `novalidate`, so expected messages come from a
 | ID | Form | Focus | Status |
 |---|---|---|---|
 | TC-FRM-01 | Sign in | Valid credentials (any email + password ≥ 8) succeed; short/empty password shows validation message | pending |
-| TC-FRM-02 | Create account | Submit empty → required-field messages; valid submit succeeds | pending |
+| TC-FRM-02 | Create account | Submit empty → required-field messages; short password and mismatched confirm rejected; valid submit succeeds | **done** |
 | TC-FRM-03 | Contact us | Required fields enforced; subject select defaults to General | pending |
 | TC-FRM-04 | Choose a plan | Defaults (pro/monthly) reflected in output/confirmation after subscribe | pending |
 | TC-FRM-05 | Card payment | Invalid card number rejected; 4242 4242 4242 4242 accepted per hint | pending |

@@ -45,7 +45,7 @@ Nav buttons — **no `data-testid` or ids**, locate by role + name:
 
 ## Forms (`/forms`)
 
-**No `data-testid`s; every field has an id. All forms are `novalidate`** — validation messages come from app code, not native browser bubbles. Sections grouped under `h2`: Authentication / Data Entry / Transactions / Feedback & Preferences. Each form is a `section.form-section` with an `h3` title and a submit button.
+**Every field has an id; the Create account form additionally exposes `data-testid`s (`registration-form`, per-field testids, `create-account-button`, `registration-result`). All forms are `novalidate`** — validation messages come from app code, not native browser bubbles. Sections grouped under `h2`: Authentication / Data Entry / Transactions / Feedback & Preferences. Each form is a `section.ui-element-block` with an `h3` title and a submit button (verified 2026-10-01; earlier notes said `form-section`).
 
 | Form (h3) | Fields | Submit |
 |---|---|---|
@@ -59,6 +59,8 @@ Nav buttons — **no `data-testid` or ids**, locate by role + name:
 | Quick survey | Radio group `survey-rating` (1–5), radio group `survey-recommend` (yes/no), `#survey-comments` (optional). | "Submit survey" |
 | Account settings | `#settings-username`, `#settings-theme` (select: Light/Dark/**System**), checkboxes `#settings-notif-email` (checked), `#settings-notif-sms`, `#settings-notif-push` (checked). | "Save settings" |
 | Search & filter | `#search-query`, `#search-category` (select: All/Electronics/Accessories/Apparel/Home), `#search-min-price`, `#search-max-price`, `#search-instock` (checkbox). | "Apply filters" |
+
+Observed Create account behavior (verified 2026-10-01): result box is `[data-testid=registration-result]`, rendered as `.output-box.success` or `.output-box.error` with `role=status`. Valid submit → `"Account created for {name}."`; empty submit → `"Full name is required."` (validation stops at the first failing field); short password → `"Password must be at least 8 characters."`; mismatched confirm → `"Passwords do not match."`.
 
 ## UI Elements (`/ui-elements`)
 
@@ -96,6 +98,6 @@ Nav buttons — **no `data-testid` or ids**, locate by role + name:
 ## Locator strategy notes
 
 - **UI Elements**: prefer `data-testid` (stable, unique per control and output box).
-- **Products / Forms**: no testids — use element ids (`#product-name`, `#login-email`, …), roles + accessible names for buttons/links, and row-scoped locators for table actions.
+- **Products / Forms**: mostly no testids (the Create account form is the exception) — use element ids (`#product-name`, `#login-email`, …), roles + accessible names for buttons/links, and row-scoped locators for table actions.
 - Nav bar: role + name only.
-- All forms are `novalidate`: expect app-rendered validation messages (exact text still to be captured per test case when implemented).
+- All forms are `novalidate`: expect app-rendered validation messages (exact text captured per test case as implemented; see the observed-behavior notes above each section).

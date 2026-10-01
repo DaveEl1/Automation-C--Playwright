@@ -16,17 +16,23 @@ public class FormsValidator : BaseValidator<FormsLocators>
     public Task<ValidationResult> ValidateSignInErrorAsync(string expectedMessage) =>
         ValidateAlertTextAsync(Locators.SignInErrorAlert, expectedMessage);
 
+    public Task<ValidationResult> ValidateCreateAccountSuccessAsync(string name) =>
+        ValidateAlertTextAsync(Locators.CreateAccountSuccessAlert, $"Account created for {name}.");
+
+    public Task<ValidationResult> ValidateCreateAccountErrorAsync(string expectedMessage) =>
+        ValidateAlertTextAsync(Locators.CreateAccountErrorAlert, expectedMessage);
+
     private async Task<ValidationResult> ValidateAlertTextAsync(ILocator alert, string expectedText)
     {
         if (!await alert.IsVisibleAsync())
         {
-            return new ValidationResult(false, $"Expected a sign-in alert with text '{expectedText}' but no alert was visible.");
+            return new ValidationResult(false, $"Expected an alert with text '{expectedText}' but no alert was visible.");
         }
 
         string actualText = await ReadTextAction.GetInnerTextAsync(alert);
         bool passed = actualText == expectedText;
         return new ValidationResult(
             passed,
-            $"Expected sign-in alert text '{expectedText}', but found '{actualText}'.");
+            $"Expected alert text '{expectedText}', but found '{actualText}'.");
     }
 }
