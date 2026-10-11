@@ -5,3 +5,5 @@ obj/
 TestResults/
 playwright-report/
 test-results/
+tools/
+web scraper/
