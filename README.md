@@ -117,3 +117,7 @@ protected override bool Headless => true;
 5. Add a test that calls the coordinator and asserts on the `ValidationResult`.
 
 For a new section, create a folder under `Pages/` with one file per layer, each inheriting from its base class.
+
+## Licence
+
+Released under the [MIT License](LICENSE).
