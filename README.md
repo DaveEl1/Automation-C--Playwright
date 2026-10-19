@@ -1,0 +1,119 @@
+# Automation-C#-Playwright
+
+A UI test automation framework written in C# with [Microsoft Playwright for .NET](https://playwright.dev/dotnet/) and xUnit.
+
+It tests **Reach Catalog**, a single-page web app served locally at `http://localhost:5173/`, and covers its four client-side sections: Home, Products, Forms and UI Elements.
+
+The project's main goal is to show a **modular, reusable and maintainable** test design. Code clarity and structure matter as much as passing tests.
+
+## How it's built
+
+Every test is built from four layers. Each layer has its own file per page:
+
+| Layer | Responsibility | Example |
+|---|---|---|
+| **Action** | A raw Playwright operation: click, type, wait, scroll, select | `ClickAction`, `TypeTextAction` |
+| **Actor** | A user-level operation built from actions | `UiElementsActor.PopulateTextFieldAsync` |
+| **Validator** | A check run after an actor has acted, returning a `ValidationResult` | `UiElementsValidator.ValidateTextFieldOutputContainsAsync` |
+| **Coordinator** | A workflow combining actors and validators | `UiElementsCoordinator.RunTextFieldWorkflowAsync` |
+
+Each page also has a **locators** class (where its elements are found) and a **page** class (its URL and navigation).
+
+Shared behaviour lives in generic base classes that child pages inherit, so code isn't duplicated: `BaseLocators`, `BasePage<T>`, `BaseActor<T>`, `BaseValidator<T>` and `BaseCoordinator<T>`.
+
+Tests only call coordinators. The steps of a user journey never call Playwright directly, which keeps journey code separate from action code.
+
+```csharp
+// Coordinator: navigate → act → validate
+public async Task<ValidationResult> RunTextFieldWorkflowAsync(string text)
+{
+    await Page.GoToAsync();
+    await _actor.PopulateTextFieldAsync(text);
+    return await _validator.ValidateTextFieldOutputContainsAsync(text);
+}
+```
+
+## Project layout
+
+```
+Automation.slnx
+src/QaPracticeHub.Framework/       Framework library
+  Base/                            Base classes, ValidationResult
+  Base/Actions/                    One static helper per Playwright action
+  Pages/<Section>/                 Locators, Page, Actor, Validator, Coordinator per section
+  PageFactory.cs, IPage.cs         Wraps Playwright pages for the framework
+tests/QaPracticeHub.Tests/         xUnit test project
+  PlaywrightTestBase.cs            Starts and stops Playwright and the browser for each test class
+  SmokeTests.cs                    Browser launch + homepage load
+  UiElementsTests.cs               Text field, text area, counter, checkboxes, radio group
+  FormsTests.cs                    Sign in and Create account forms
+  ProductTests.cs                  Add product
+docs/
+  site-notes.md                    Locators and observed behaviour of the app under test
+  test-plan.md                     Test cases, grouped into phases
+REQUIREMENTS.md                    Original specification
+```
+
+## Prerequisites
+
+- [.NET SDK 10](https://dotnet.microsoft.com/download)
+- Windows PowerShell, used once to install the Playwright browser
+- **The Reach Catalog app running at `http://localhost:5173/`**. The app isn't part of this repository, so start it separately before running the tests. The base URL is set in `src/QaPracticeHub.Framework/Base/BasePage.cs`.
+
+## Setup
+
+1. Clone the repository and build the solution:
+
+   ```bash
+   dotnet build Automation.slnx
+   ```
+
+2. Install Chromium for Playwright. This is a one-time download of about 170 MB to `%LOCALAPPDATA%\ms-playwright`. .NET has no `dotnet playwright` command, so use the script that the Playwright NuGet package places in the build output:
+
+   ```bash
+   powershell -NoProfile -ExecutionPolicy Bypass -File tests/QaPracticeHub.Tests/bin/Debug/net10.0/playwright.ps1 install chromium
+   ```
+
+   If tests later fail with "browser executable not found", run this again. You also need to rerun it after upgrading the `Microsoft.Playwright` package.
+
+## Running the tests
+
+Make sure the app is running at `http://localhost:5173/`, then run all tests:
+
+```bash
+dotnet test tests/QaPracticeHub.Tests
+```
+
+To run a single test class:
+
+```bash
+dotnet test tests/QaPracticeHub.Tests --filter "FullyQualifiedName~UiElementsTests"
+```
+
+To run a single test:
+
+```bash
+dotnet test tests/QaPracticeHub.Tests --filter "FullyQualifiedName~UiElementsTests.TextField_EchoesEnteredText"
+```
+
+To see each test's result as it runs, use detailed output:
+
+```bash
+dotnet test tests/QaPracticeHub.Tests --logger "console;verbosity=detailed"
+```
+
+Tests run in a **visible (headed) Chromium window** by default, so you can watch them. To run a test class headless, override `Headless` in that class:
+
+```csharp
+protected override bool Headless => true;
+```
+
+## Adding a test
+
+1. Record the elements and behaviour you need in `docs/site-notes.md`, and add the test case to `docs/test-plan.md`.
+2. Add locators to the section's `*Locators.cs`.
+3. Add the user operation to `*Actor.cs` and the check to `*Validator.cs`.
+4. Combine them in a workflow method in `*Coordinator.cs`.
+5. Add a test that calls the coordinator and asserts on the `ValidationResult`.
+
+For a new section, create a folder under `Pages/` with one file per layer, each inheriting from its base class.
