@@ -19,19 +19,54 @@ Solution, Playwright wiring, Chromium install, browser-launch + homepage-load sm
 
 `BaseLocators`, `BasePage<T>`, `BaseActor<T>`, `BaseValidator<T>`, `ValidationResult`, `BaseCoordinator<T>`, static action helpers in `Base/Actions/`.
 
-### Phase 2 — UI Elements: Basic Elements (in progress)
+### UI Elements — inventory (re-verified 2026-11-03 against the app source)
+
+The page now has **23 blocks in four groups** (Basic / Interactive / Complex / Advanced). The older Number Input, Color Picker, Time Picker, Range Input and Option A/B/C radio blocks no longer exist. Test IDs follow page order. Expected values come from the component source and should be confirmed in the running app before asserting. Blocks built on the shared `ElementBlock` render `Output: <value>` in `[data-testid=ui-output-<name>]`; the validator's `NormalizeOutput` already strips the prefix.
+
+12 of 23 are covered (`UiElementsTests.cs`); 11 remain.
+
+### Phase 2 — UI Elements: Basic elements
 
 | ID | Block | Steps | Expected | Status |
 |---|---|---|---|---|
-| TC-UIE-01 | Text Field (Input Box) | Open `/ui-elements`; type a known string into `ui-text-field` | Output box (`ui-output-text-field`) contains the entered text, rendered as `Output: <text>` | **next** |
-| TC-UIE-02 | Number Input | Set `ui-number-input` to a value in 0–100 | Output shows that number; out-of-range values are clamped/rejected (capture actual behavior first) | pending |
-| TC-UIE-03 | Password Field | Type into `ui-password-field` | Output reflects the input per app behavior (masked/length — capture on implementation) | pending |
-| TC-UIE-04 | Checkbox | Toggle `ui-checkbox-toggle` off, then on | Output tracks checked state both ways | pending |
-| TC-UIE-05 | Radio Buttons | Select each of Option A/B/C in turn | Output shows the selected option label/value | pending |
+| TC-UIE-01 | Text field | Type into `ui-text-field` | `ui-output-text-field` echoes the text | **done** |
+| TC-UIE-02 | Text area | Type into `ui-text-area` | `ui-text-area-output` = `<n> characters` | **done** |
+| TC-UIE-03 | Click counter | Click `ui-click-counter-button` N times | `ui-click-counter-output` = `Clicked N time(s)` | **done** |
+| TC-UIE-04 | Checkbox (single) | Check, then uncheck `ui-single-checkbox` | `ui-output-single-checkbox` = Checked / Unchecked | **done** |
+| TC-UIE-05 | Multi checkboxes | Check/uncheck Email, SMS, Push notifications | `ui-multi-checkboxes-output` lists the selection | **done** |
+| TC-UIE-06 | Radio group | Select Quarterly → Annual → Monthly | `ui-radio-group-output` = `Selected: <option>` | **done** |
+| TC-UIE-07 | Dropdown (single select) | Assert default; select `Canada` in `ui-single-dropdown`, then reselect the placeholder (`""`) | `ui-output-single-dropdown`: `No option selected` → `Canada` → `No option selected` | **done** |
+| TC-UIE-08 | Multi select dropdown | Select `Engineering` + `Sales` in `ui-multi-select-dropdown`, then deselect all | `ui-multi-select-dropdown-output`: `Nothing selected` → `Selected: Engineering, Sales` (option order, not click order) → `Nothing selected` | pending |
 
-### Phase 3 — UI Elements: Selection Controls & Composite Widgets
+### Phase 3a — UI Elements: Interactive elements
 
-Dropdown select, slider, toggle switch, date picker (Selection Controls); color picker, file upload, textarea, range input, time picker (Composite Widgets). One test case per block, same pattern as Phase 2: set the control → assert its output box. File upload needs a fixture file (`.txt`).
+| ID | Block | Steps | Expected | Status |
+|---|---|---|---|---|
+| TC-UIE-09 | Toggle switch | Turn the switch on, then off | `ui-output-toggle-switch`: `Off` (default) → `On` → `Off`. The `ui-toggle-switch` input is a transparent 16px box under `span.slider`, which intercepts clicks on it, so the test checks and unchecks the visible `label.switch` instead | **done** |
+| TC-UIE-10 | Slider | Set `ui-slider` to 0, 75 and 100 | `ui-slider-output`: `Value: 50` by default, then each value set | **done** |
+| TC-UIE-11 | Date input | Fill `ui-date-input` with `2026-11-03`, then clear it | `ui-date-output`: `No date selected` → `Selected date: 2026-11-03` → `No date selected` | **done** |
+| TC-UIE-12 | File upload | Upload two generated files (1024 B and 2048 B), then click `ui-file-upload-clear-button` | `ui-file-upload-item-0/1` = `<name> (1.0 KB)` / `<name> (2.0 KB)`; after clearing, `ui-file-upload-list` is gone | pending |
+| TC-UIE-13 | Search input | Type `ap`, then `zzz`, then clear `ui-search-input` | `ap` → results `Apple, Apricot, Grape`; `zzz` and empty → `ui-search-results` not rendered | pending |
+| TC-UIE-14 | Password input | Type a value into `ui-password-input`; click `ui-password-toggle-visibility` twice | `type` attribute goes password → text → password; button reads Show → Hide → Show; the value is kept throughout (there is no output box) | pending |
+
+### Phase 3b — UI Elements: Complex components
+
+| ID | Block | Steps | Expected | Status |
+|---|---|---|---|---|
+| TC-UIE-15 | Accordion | Assert default; click header 1; click header 1 again | Default: `ui-accordion-content-0` visible, header 0 `aria-expanded=true`. After the first click only content 1 is visible ("Items can be returned within 30 days…"). After the second click no content is visible | pending |
+| TC-UIE-16 | Tabs | Click `ui-tab-activity`, then `ui-tab-settings` | `ui-tabs-output` shows the matching tab content; the clicked tab has `aria-selected=true` | pending |
+| TC-UIE-17 | Data table | Click sort Price, Price again, then Name | Price ↑: USB-C hub, Monitor arm, Mechanical keyboard, Office chair, Standing desk. Price ↓: the reverse. Name ↑: Mechanical keyboard, Monitor arm, Office chair, Standing desk, USB-C hub. `<th aria-sort>` matches each step | pending |
+| TC-UIE-18 | Pagination | Assert default; Next; page 7; Previous | `ui-pagination-output` goes `Page 1 of 7` (Previous disabled) → `Page 2 of 7` → `Page 7 of 7` (Next disabled) → `Page 6 of 7` | pending |
+
+### Phase 3c — UI Elements: Advanced elements
+
+| ID | Block | Steps | Expected | Status |
+|---|---|---|---|---|
+| TC-UIE-19 | Progress bar | Click `ui-progress-start-button` and wait for it to finish (about 4 s) | Button disabled while running. Ends with `ui-progress-value` = `100%`, `aria-valuenow=100` and the button reading `Restart` (enabled) | pending |
+| TC-UIE-20 | Toast notification | Click `ui-toast-button` | `ui-output-toast`: `No toast shown` → `Success! Action completed.`, and `.toast[role=alert]` is visible (it has no testid and is never dismissed) | **done** |
+| TC-UIE-21 | Modal dialog | Open with `ui-modal-open-button`, then close it three ways: the Close button, the Escape key, and a click on the overlay outside the dialog | After each open `ui-modal-dialog` is visible; after each close it is hidden. Run as an xUnit `[Theory]` over the close method | pending |
+| TC-UIE-22 | Tooltip | Hover `ui-tooltip-trigger`, then move away; also focus and then blur it | `.tooltip-wrapper .tooltip` ("This is a tooltip") is visible only while hovered or focused | pending |
+| TC-UIE-23 | Star rating | Click `ui-star-4`, then `ui-star-1` | `ui-output-star-rating`: `No rating` → `4 stars` → `1 star`; the number of `.star.active` matches the rating | **done** |
 
 ### Phase 4 — Forms
 

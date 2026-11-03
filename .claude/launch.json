@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "reach-catalog",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "C:\\Dev\\React Automation Example", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}

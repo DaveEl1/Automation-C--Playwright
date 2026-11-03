@@ -64,36 +64,57 @@ Observed Create account behavior (verified 2026-10-01): result box is `[data-tes
 
 ## UI Elements (`/ui-elements`)
 
-**Every control and its output box has a `data-testid`.** Layout: three groups under `h2` — Basic Elements, Selection Controls, Composite Widgets. Each block is a `section.ui-element-block` with an `h3` title, the control(s), and a live output box (`p.output-box`) that renders as `Output: <value>` (empty value → `Output: `; the Text Area block instead shows `<n> characters`).
+Re-verified 2026-11-03 against the running app and its source (`C:\Dev\React Automation Example\src\components\ui-elements\`, one `.tsx` per block). Heading eyebrow: "Pattern library · 23 elements".
 
-### Basic Elements
+**Navigation:** a deep link to `/ui-elements` renders the Home page, so reach this section by clicking the `UI Elements` nav button (`BasePage.GoToAsync` already does this).
 
-| Block (h3) | Control | Output box |
-|---|---|---|
-| Text Field (Input Box) | `input#textField[data-testid=ui-text-field]`, placeholder "Type here" | `[data-testid=ui-output-text-field]` — mirrors typed text live; verified: typing "Hello World 123" yields `Output: Hello World 123` |
-| Text Area | `textarea[data-testid=ui-text-area]` rows 4, placeholder "Write a message..." | `[data-testid=ui-output-text-area]` — shows `<n> characters` (character count of the entered value), not an echo of the text; verified: typing "Hello World 123" yields `15 characters` |
-| Number Input | `input#numberField[data-testid=ui-number-input]` type number, min 0 max 100 step 1, default 50 | `[data-testid=ui-output-number-input]` |
-| Password Field | `input#passwordField[data-testid=ui-password-field]` type password | `[data-testid=ui-output-password-field]` |
-| Checkbox | `input#checkboxToggle[data-testid=ui-checkbox-toggle]`, checked by default, label "Enable notifications" | `[data-testid=ui-output-checkbox-toggle]` |
-| Radio Buttons | group `name=ui-radio-group`: option-a / **option-b** (checked) / option-c, labels Option A/B/C | `[data-testid=ui-output-radio-group]` |
+Layout: 23 `section.ui-element-block`s in four groups under `h2` — Basic elements, Interactive elements, Complex components, Advanced elements. Each block has an `h3` title. Every control has a `data-testid`; output boxes come in two shapes:
 
-### Selection Controls
+- **Shared `ElementBlock` blocks** render `p.output-box[data-testid=ui-output-<name>]` as `Output: <value>`. An empty value reads `Output:` (inner text trims the trailing space). `UiElementsValidator.NormalizeOutput` strips the prefix.
+- **Custom blocks** render their own output box with a block-specific testid and no `Output:` prefix, or have no output box at all (state is read from attributes/visibility instead).
 
-| Block (h3) | Control | Output box |
-|---|---|---|
-| Dropdown Select | `select#selectDropdown[data-testid=ui-select-dropdown]`: **Fruit** / Vegetable / Dairy / Meat | `[data-testid=ui-output-select-dropdown]` |
-| Slider | `input#sliderRange[data-testid=ui-slider-range]` range 0–100, default 50 | `[data-testid=ui-output-slider-range]` |
-| Toggle Switch | `input#toggleSwitch[data-testid=ui-toggle-switch]` type checkbox, checked, `role=switch`, label "Dark mode" | `[data-testid=ui-output-toggle-switch]` |
-| Date Picker | `input#datePicker[data-testid=ui-date-picker]` type date, default 2024-01-15 | `[data-testid=ui-output-date-picker]` |
+### Basic elements
 
-### Composite Widgets
+| Block (h3) | Control(s) | Output / state | Default |
+|---|---|---|---|
+| Text Field (Input Box) | `ui-text-field` | `ui-output-text-field` — echoes the text: "Hello World 123" → `Output: Hello World 123` | `Output:` |
+| Text area | `ui-text-area` (textarea) | `ui-text-area-output` — `<n> characters`: "Hello World 123" → `15 characters` | `0 characters` |
+| Click counter button | `ui-click-counter-button` | `ui-click-counter-output` — `Clicked <n> time(s)` (singular at 1) | `Clicked 0 times` |
+| Checkbox (Single) | `ui-single-checkbox` | `ui-output-single-checkbox` — `Checked` / `Unchecked` | `Output: Unchecked` |
+| Multi checkboxes | `ui-multi-checkbox-email`, `-sms`, `-push-notifications` | `ui-multi-checkboxes-output` — `Selected: <a>, <b>` in option order, or `Nothing selected` | `Nothing selected` |
+| Radio group | `ui-radio-monthly`, `-quarterly`, `-annual` | `ui-radio-group-output` — `Selected: <Option>` | `Selected: Monthly` |
+| Dropdown (Single Select) | `select#singleDropdown[data-testid=ui-single-dropdown]`: placeholder `""` "Select a country", US / Canada / UK / India / Australia | `ui-output-single-dropdown` — selected value, or `No option selected` | `Output: No option selected` |
+| Multi select dropdown | `select[multiple][data-testid=ui-multi-select-dropdown]`: Accounting / Engineering / Marketing / Sales / Support | `ui-multi-select-dropdown-output` — `Selected: <a>, <b>` in option order, or `Nothing selected` | `Nothing selected` |
 
-| Block (h3) | Control | Output box |
-|---|---|---|
-| Color Picker | `input#colorPicker[data-testid=ui-color-picker]` type color, default #3b82f6 | `[data-testid=ui-output-color-picker]` |
-| File Upload | `input#fileUpload[data-testid=ui-file-upload]` type file, accept `.txt,.csv,.json`, button "Choose file" | `[data-testid=ui-output-file-upload]` |
-| Range Input | `input#rangeInput[data-testid=ui-range-input]` range 0–10, default 5 | `[data-testid=ui-output-range-input]` |
-| Time Picker | `input#timePicker[data-testid=ui-time-picker]` type time, default 12:30 | `[data-testid=ui-output-time-picker]` |
+### Interactive elements
+
+| Block (h3) | Control(s) | Output / state | Default |
+|---|---|---|---|
+| Toggle Switch | `input#ui-toggle-switch[data-testid=ui-toggle-switch]` type checkbox inside `label.switch`. The input is a transparent 16px box and `span.slider` intercepts clicks on it, so act on `label.switch` | `ui-output-toggle-switch` — `On` / `Off` | `Output: Off` |
+| Slider | `ui-slider` range 0–100 | `ui-slider-output` — `Value: <n>` | `Value: 50` |
+| Date input | `ui-date-input` type date | `ui-date-output` — `Selected date: yyyy-MM-dd`, or `No date selected` | `No date selected` |
+| File upload | `ui-file-upload` type file, `multiple`, no `accept` filter | After upload: `ui-file-upload-list` with `ui-file-upload-item-<i>` = `<name> (<size/1024, 1 dp> KB)` and `ui-file-upload-clear-button` "Clear files"; both are removed when empty | no list |
+| Search input | `ui-search-input` type search, placeholder "Search fruits..." | `ui-search-results` (only rendered when there are matches), items `ui-search-result-<lowercase name>`; case-insensitive substring over Apple, Apricot, Avocado, Banana, Blueberry, Cherry, Grape | no list |
+| Password input | `ui-password-input`, `ui-password-toggle-visibility` (Show / Hide) | No output box — the input's `type` flips between `password` and `text` | type `password`, button "Show" |
+
+### Complex components
+
+| Block (h3) | Control(s) | Output / state | Default |
+|---|---|---|---|
+| Accordion | `ui-accordion-header-0..2` (`aria-expanded`) | `ui-accordion-content-<i>` exists only for the open item; clicking the open header closes it | item 0 open |
+| Tabs | `ui-tab-overview`, `ui-tab-activity`, `ui-tab-settings` (`role=tab`, `aria-selected`) | `ui-tabs-output` — the active tab's content | Overview: "A high-level summary of the dashboard." |
+| Data table | `ui-data-table-sort-name`, `ui-data-table-sort-price` (buttons inside `<th aria-sort>`) | rows `ui-data-table-row-<id>` (id 1–5) re-ordered; clicking the active column flips direction, a new column starts ascending | Name ascending |
+| Pagination | `ui-pagination-prev-button`, `ui-pagination-page-1..7`, `ui-pagination-next-button` | `ui-pagination-output` — `Page <n> of 7`; Previous disabled on 1, Next disabled on 7 | `Page 1 of 7` |
+
+### Advanced elements
+
+| Block (h3) | Control(s) | Output / state | Default |
+|---|---|---|---|
+| Progress bar | `ui-progress-start-button` (Start / Restart, disabled while running) | `ui-progress-bar` (`role=progressbar`, `aria-valuenow`), `ui-progress-value` `<n>%`; +5 every 200 ms from 5 → 100 (~4 s) | `0%` |
+| Toast Notification | `ui-toast-button` "Show Toast" | `ui-output-toast` — `Success! Action completed.`; also renders `.toast[role=alert]` (no testid, never dismissed) | `Output: No toast shown` |
+| Modal dialog | `ui-modal-open-button`, `ui-modal-close-button` | `ui-modal-overlay` / `ui-modal-dialog` exist only while open; closes via Close button, Escape, or clicking the overlay outside the dialog | closed |
+| Tooltip | `ui-tooltip-trigger` "Hover me" | `.tooltip-wrapper .tooltip` "This is a tooltip" (no testid) — rendered while hovered or focused | hidden |
+| Star Rating | `ui-star-1..5` (buttons, `.star.active` up to the rating) | `ui-output-star-rating` — `<n> star(s)` (singular at 1), or `No rating` | `Output: No rating` |
 
 ## Locator strategy notes
 

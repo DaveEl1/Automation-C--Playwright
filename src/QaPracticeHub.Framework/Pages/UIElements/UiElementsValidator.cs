@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.Playwright;
 using QaPracticeHub.Framework.Base;
 using QaPracticeHub.Framework.Base.Actions;
@@ -35,6 +36,61 @@ public class UiElementsValidator : BaseValidator<UiElementsLocators>
 
     public Task<ValidationResult> ValidateRadioGroupOutputAsync(string selectedOption) =>
         ValidateOutputEqualsAsync(Locators.RadioGroupOutput, $"Selected: {selectedOption}");
+
+    public Task<ValidationResult> ValidateSingleDropdownOutputAsync(string? selectedValue) =>
+        ValidateOutputEqualsAsync(Locators.SingleDropdownOutput, selectedValue ?? "No option selected");
+
+    public Task<ValidationResult> ValidateToggleSwitchOutputAsync(bool isOn) =>
+        ValidateOutputEqualsAsync(Locators.ToggleSwitchOutput, isOn ? "On" : "Off");
+
+    public Task<ValidationResult> ValidateSliderOutputAsync(int value) =>
+        ValidateOutputEqualsAsync(Locators.SliderOutput, $"Value: {value}");
+
+    public Task<ValidationResult> ValidateDateOutputAsync(DateOnly? date) =>
+        ValidateOutputEqualsAsync(
+            Locators.DateOutput,
+            date is { } selected
+                ? $"Selected date: {selected.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}"
+                : "No date selected");
+
+    public async Task<ValidationResult> ValidateToastShownAsync(string message)
+    {
+        ValidationResult output = await ValidateOutputEqualsAsync(Locators.ToastOutput, message);
+        if (!output.Passed)
+        {
+            return output;
+        }
+        string toastText = await ReadTextAction.GetInnerTextAsync(Locators.Toast);
+        return new ValidationResult(toastText == message, $"Expected toast '{message}' but found '{toastText}'.");
+    }
+
+    public async Task<ValidationResult> ValidateNoToastAsync()
+    {
+        ValidationResult output = await ValidateOutputEqualsAsync(Locators.ToastOutput, "No toast shown");
+        if (!output.Passed)
+        {
+            return output;
+        }
+        int toasts = await CountAction.CountAsync(Locators.Toast);
+        return new ValidationResult(toasts == 0, $"Expected no toast but found {toasts}.");
+    }
+
+    public async Task<ValidationResult> ValidateStarRatingAsync(int rating)
+    {
+        string expected = rating switch
+        {
+            0 => "No rating",
+            1 => "1 star",
+            _ => $"{rating} stars",
+        };
+        ValidationResult output = await ValidateOutputEqualsAsync(Locators.StarRatingOutput, expected);
+        if (!output.Passed)
+        {
+            return output;
+        }
+        int highlighted = await CountAction.CountAsync(Locators.ActiveStars);
+        return new ValidationResult(highlighted == rating, $"Expected {rating} highlighted stars but found {highlighted}.");
+    }
 
     private async Task<ValidationResult> ValidateOutputEqualsAsync(ILocator output, string expected)
     {
