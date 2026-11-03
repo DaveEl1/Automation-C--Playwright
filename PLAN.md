@@ -35,4 +35,6 @@ The app must be running at http://localhost:5173: run `npm run dev` in `C:\Dev\R
 
 TC-FRM-01 and TC-FRM-03 → 08 in `docs/test-plan.md`, following the TC-FRM-02 pattern under `Pages/Forms/`. All forms are `novalidate`, so capture each form's real validation messages in the running app (and record them in `docs/site-notes.md`) before asserting. Then Phase 5 (Products CRUD) and Phase 6 (Home/nav).
 
-Open housekeeping before Phase 4: `UiElementsCoordinator.cs` is now ~410 lines. Decide whether to split the four `UiElements*` classes into `partial class` files per page group (Basic / Interactive / Complex / Advanced).
+## Code layout for large pages
+
+The four `UiElements*` classes are `partial` and split into one file per page group: `UiElements<Concern>.cs` holds the declaration, constructor and helpers shared across groups, and `UiElements<Concern>.Basic|Interactive|Complex|Advanced.cs` holds that group's members (the largest is ~135 lines). Locators are expression-bodied properties (`public ILocator X => Page.Locator(...)`) so each group file declares its own without a shared constructor. A group's test data (constants, expected orders) lives in that group's coordinator file. Use the same layout for any other page that grows past ~400 lines per class.
