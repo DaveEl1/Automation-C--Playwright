@@ -175,6 +175,70 @@ public class UiElementsTests : PlaywrightTestBase
         Assert.True(result.Passed, $"Expected the page indicator and Previous/Next state to track navigation. {result.Message}");
     }
 
+    [Fact]
+    public async Task FileUpload_ListsAndClearsFiles()
+    {
+        // Exact sizes keep the app's "(x.x KB)" label deterministic: 1024 B → 1.0 KB, 2048 B → 2.0 KB.
+        string folder = Directory.CreateTempSubdirectory("ui-file-upload-").FullName;
+        try
+        {
+            string[] files =
+            {
+                CreateFile(folder, "notes.txt", 1024),
+                CreateFile(folder, "data.csv", 2048),
+            };
+            ValidationResult result = await WithUiElementsCoordinatorAsync(coordinator => coordinator.RunFileUploadWorkflowAsync(files));
+
+            Assert.True(result.Passed, $"Expected the uploaded files to be listed with their sizes and then cleared. {result.Message}");
+        }
+        finally
+        {
+            Directory.Delete(folder, recursive: true);
+        }
+    }
+
+    [Fact]
+    public async Task ProgressBar_RunsToCompletion()
+    {
+        ValidationResult result = await WithUiElementsCoordinatorAsync(coordinator => coordinator.RunProgressBarWorkflowAsync());
+
+        Assert.True(result.Passed, $"Expected the bar to run from 0% to 100% with the button disabled meanwhile. {result.Message}");
+    }
+
+    [Theory]
+    [InlineData(ModalCloseMethod.CloseButton)]
+    [InlineData(ModalCloseMethod.EscapeKey)]
+    [InlineData(ModalCloseMethod.OverlayClick)]
+    public async Task ModalDialog_OpensAndCloses(ModalCloseMethod closeMethod)
+    {
+        ValidationResult result = await WithUiElementsCoordinatorAsync(coordinator => coordinator.RunModalWorkflowAsync(closeMethod));
+
+        Assert.True(result.Passed, $"Expected the modal to open and then close via {closeMethod}. {result.Message}");
+    }
+
+    [Fact]
+    public async Task Tooltip_ShowsWhileHovered()
+    {
+        ValidationResult result = await WithUiElementsCoordinatorAsync(coordinator => coordinator.RunTooltipHoverWorkflowAsync());
+
+        Assert.True(result.Passed, $"Expected the tooltip only while the trigger is hovered. {result.Message}");
+    }
+
+    [Fact]
+    public async Task Tooltip_ShowsWhileFocused()
+    {
+        ValidationResult result = await WithUiElementsCoordinatorAsync(coordinator => coordinator.RunTooltipFocusWorkflowAsync());
+
+        Assert.True(result.Passed, $"Expected the tooltip only while the trigger has focus. {result.Message}");
+    }
+
+    private static string CreateFile(string folder, string name, int sizeInBytes)
+    {
+        string path = Path.Combine(folder, name);
+        File.WriteAllBytes(path, new byte[sizeInBytes]);
+        return path;
+    }
+
     private async Task<ValidationResult> WithUiElementsCoordinatorAsync(Func<UiElementsCoordinator, Task<ValidationResult>> workflow)
     {
         QaPracticeHub.Framework.IPage page = await PageFactory.CreateAsync(_browser);

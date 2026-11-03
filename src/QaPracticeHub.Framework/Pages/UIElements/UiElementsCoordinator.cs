@@ -5,6 +5,10 @@ namespace QaPracticeHub.Framework.Pages.UIElements;
 public class UiElementsCoordinator : BaseCoordinator<UiElementsPage>
 {
     public const string ToastMessage = "Success! Action completed.";
+    public const string TooltipText = "This is a tooltip";
+
+    // The bar advances 5% every 200 ms (~4 s in total); allow generous headroom for slow machines.
+    private const float ProgressTimeoutMs = 10_000;
 
     private const int DefaultSliderValue = 50;
     private const int PaginationTotalPages = 7;
@@ -319,6 +323,91 @@ public class UiElementsCoordinator : BaseCoordinator<UiElementsPage>
             {
                 await _actor.GoToPreviousPageAsync();
                 return await _validator.ValidatePaginationAsync(PaginationTotalPages - 1, PaginationTotalPages);
+            });
+    }
+
+    public async Task<ValidationResult> RunFileUploadWorkflowAsync(IReadOnlyList<string> filePaths)
+    {
+        await Page.GoToAsync();
+        return await RunStepsAsync(
+            () => _validator.ValidateUploadedFilesAsync(Array.Empty<string>()),
+            async () =>
+            {
+                await _actor.UploadFilesAsync(filePaths);
+                return await _validator.ValidateUploadedFilesAsync(filePaths);
+            },
+            async () =>
+            {
+                await _actor.ClearUploadedFilesAsync();
+                return await _validator.ValidateUploadedFilesAsync(Array.Empty<string>());
+            });
+    }
+
+    public async Task<ValidationResult> RunProgressBarWorkflowAsync()
+    {
+        await Page.GoToAsync();
+        return await RunStepsAsync(
+            () => _validator.ValidateProgressNotStartedAsync(),
+            async () =>
+            {
+                await _actor.StartProgressAsync();
+                return await _validator.ValidateProgressRunningAsync();
+            },
+            async () =>
+            {
+                await _actor.WaitForProgressToFinishAsync(ProgressTimeoutMs);
+                return await _validator.ValidateProgressCompleteAsync();
+            });
+    }
+
+    public async Task<ValidationResult> RunModalWorkflowAsync(ModalCloseMethod closeMethod)
+    {
+        await Page.GoToAsync();
+        return await RunStepsAsync(
+            () => _validator.ValidateModalOpenAsync(false),
+            async () =>
+            {
+                await _actor.OpenModalAsync();
+                return await _validator.ValidateModalOpenAsync(true);
+            },
+            async () =>
+            {
+                await _actor.CloseModalAsync(closeMethod);
+                return await _validator.ValidateModalOpenAsync(false);
+            });
+    }
+
+    public async Task<ValidationResult> RunTooltipHoverWorkflowAsync()
+    {
+        await Page.GoToAsync();
+        return await RunStepsAsync(
+            () => _validator.ValidateTooltipHiddenAsync(),
+            async () =>
+            {
+                await _actor.HoverTooltipTriggerAsync();
+                return await _validator.ValidateTooltipShownAsync(TooltipText);
+            },
+            async () =>
+            {
+                await _actor.MoveAwayFromTooltipTriggerAsync();
+                return await _validator.ValidateTooltipHiddenAsync();
+            });
+    }
+
+    public async Task<ValidationResult> RunTooltipFocusWorkflowAsync()
+    {
+        await Page.GoToAsync();
+        return await RunStepsAsync(
+            () => _validator.ValidateTooltipHiddenAsync(),
+            async () =>
+            {
+                await _actor.FocusTooltipTriggerAsync();
+                return await _validator.ValidateTooltipShownAsync(TooltipText);
+            },
+            async () =>
+            {
+                await _actor.BlurTooltipTriggerAsync();
+                return await _validator.ValidateTooltipHiddenAsync();
             });
     }
 }

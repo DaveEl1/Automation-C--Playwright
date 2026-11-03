@@ -43,6 +43,20 @@ public class UiElementsLocators : BaseLocators
     public ILocator PaginationPreviousButton { get; }
     public ILocator PaginationNextButton { get; }
     public ILocator PaginationOutput { get; }
+    public ILocator FileUploadInput { get; }
+    public ILocator FileUploadList { get; }
+    public ILocator FileUploadItems { get; }
+    public ILocator FileUploadClearButton { get; }
+    public ILocator ProgressStartButton { get; }
+    public ILocator ProgressBar { get; }
+    public ILocator ProgressValue { get; }
+    public ILocator ModalOpenButton { get; }
+    public ILocator ModalOverlay { get; }
+    public ILocator ModalDialog { get; }
+    public ILocator ModalCloseButton { get; }
+    public ILocator TooltipTrigger { get; }
+    public ILocator Tooltip { get; }
+    public ILocator TooltipBlockTitle { get; }
 
     public UiElementsLocators(IPage page) : base(page)
     {
@@ -87,6 +101,21 @@ public class UiElementsLocators : BaseLocators
         PaginationPreviousButton = Page.Locator("[data-testid=ui-pagination-prev-button]");
         PaginationNextButton = Page.Locator("[data-testid=ui-pagination-next-button]");
         PaginationOutput = Page.Locator("[data-testid=ui-pagination-output]");
+        FileUploadInput = Page.Locator("[data-testid=ui-file-upload]");
+        FileUploadList = Page.Locator("[data-testid=ui-file-upload-list]");
+        FileUploadItems = Page.Locator("[data-testid^='ui-file-upload-item-']");
+        FileUploadClearButton = Page.Locator("[data-testid=ui-file-upload-clear-button]");
+        ProgressStartButton = Page.Locator("[data-testid=ui-progress-start-button]");
+        ProgressBar = Page.Locator("[data-testid=ui-progress-bar]");
+        ProgressValue = Page.Locator("[data-testid=ui-progress-value]");
+        ModalOpenButton = Page.Locator("[data-testid=ui-modal-open-button]");
+        ModalOverlay = Page.Locator("[data-testid=ui-modal-overlay]");
+        ModalDialog = Page.Locator("[data-testid=ui-modal-dialog]");
+        ModalCloseButton = Page.Locator("[data-testid=ui-modal-close-button]");
+        TooltipTrigger = Page.Locator("[data-testid=ui-tooltip-trigger]");
+        // The tooltip and its block title have no testids; scope them from the trigger's wrapper and block.
+        Tooltip = Page.Locator(".tooltip-wrapper").Filter(new() { Has = TooltipTrigger }).Locator(".tooltip");
+        TooltipBlockTitle = Page.Locator("section.ui-element-block").Filter(new() { Has = TooltipTrigger }).Locator("h3");
     }
 
     public ILocator MultiCheckbox(string option) =>

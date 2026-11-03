@@ -7,6 +7,8 @@ namespace QaPracticeHub.Framework.Pages.UIElements;
 
 public class UiElementsValidator : BaseValidator<UiElementsLocators>
 {
+    private const float StateChangeTimeoutMs = 5000;
+
     public UiElementsValidator(UiElementsLocators locators) : base(locators)
     {
     }
@@ -90,6 +92,66 @@ public class UiElementsValidator : BaseValidator<UiElementsLocators>
             await ValidateOutputEqualsAsync(Locators.PaginationOutput, $"Page {page} of {totalPages}"),
             Compare("Previous enabled", await EnabledAction.IsEnabledAsync(Locators.PaginationPreviousButton), page > 1),
             Compare("Next enabled", await EnabledAction.IsEnabledAsync(Locators.PaginationNextButton), page < totalPages));
+
+    public async Task<ValidationResult> ValidateUploadedFilesAsync(IReadOnlyList<string> filePaths)
+    {
+        if (filePaths.Count == 0)
+        {
+            // The list and its Clear button are only rendered while files are selected.
+            return FirstFailure(
+                Compare("upload list visible", await VisibilityAction.IsVisibleAsync(Locators.FileUploadList), false),
+                Compare("Clear files button visible", await VisibilityAction.IsVisibleAsync(Locators.FileUploadClearButton), false));
+        }
+        return CompareSequence("uploaded files", await ReadTextAction.GetAllInnerTextsAsync(Locators.FileUploadItems), filePaths.Select(UploadListLabel));
+    }
+
+    public Task<ValidationResult> ValidateProgressNotStartedAsync() => ValidateProgressAtRestAsync(0, "Start");
+
+    public Task<ValidationResult> ValidateProgressCompleteAsync() => ValidateProgressAtRestAsync(100, "Restart");
+
+    public async Task<ValidationResult> ValidateProgressRunningAsync()
+    {
+        string? valueNow = await GetAttributeAction.GetAttributeAsync(Locators.ProgressBar, "aria-valuenow");
+        bool inProgress = int.TryParse(valueNow, NumberStyles.Integer, CultureInfo.InvariantCulture, out int percent) && percent is > 0 and < 100;
+        return FirstFailure(
+            new ValidationResult(inProgress, $"Expected progress between 0 and 100 but found '{valueNow}'."),
+            Compare("progress button enabled", await EnabledAction.IsEnabledAsync(Locators.ProgressStartButton), false));
+    }
+
+    public async Task<ValidationResult> ValidateModalOpenAsync(bool isOpen) =>
+        FirstFailure(
+            await ValidateVisibilityAsync("modal dialog", Locators.ModalDialog, isOpen),
+            await ValidateVisibilityAsync("modal overlay", Locators.ModalOverlay, isOpen));
+
+    public async Task<ValidationResult> ValidateTooltipShownAsync(string expectedText)
+    {
+        ValidationResult shown = await ValidateVisibilityAsync("tooltip", Locators.Tooltip, true);
+        if (!shown.Passed)
+        {
+            return shown;
+        }
+        return Compare("tooltip text", await ReadTextAction.GetInnerTextAsync(Locators.Tooltip), expectedText);
+    }
+
+    public Task<ValidationResult> ValidateTooltipHiddenAsync() => ValidateVisibilityAsync("tooltip", Locators.Tooltip, false);
+
+    private async Task<ValidationResult> ValidateProgressAtRestAsync(int percent, string buttonLabel) =>
+        FirstFailure(
+            Compare("progress value", await ReadTextAction.GetInnerTextAsync(Locators.ProgressValue), $"{percent}%"),
+            Compare("progress bar aria-valuenow", await GetAttributeAction.GetAttributeAsync(Locators.ProgressBar, "aria-valuenow"), percent.ToString(CultureInfo.InvariantCulture)),
+            Compare("progress button label", await ReadTextAction.GetInnerTextAsync(Locators.ProgressStartButton), buttonLabel),
+            Compare("progress button enabled", await EnabledAction.IsEnabledAsync(Locators.ProgressStartButton), true));
+
+    // Hover, timers and native (non-React) listeners render asynchronously, so wait for the state rather than reading it once.
+    private static async Task<ValidationResult> ValidateVisibilityAsync(string subject, ILocator element, bool visible)
+    {
+        bool reached = await WaitAction.WaitForVisibilityAsync(element, visible, StateChangeTimeoutMs);
+        return new ValidationResult(reached, $"Expected {subject} to be {(visible ? "visible" : "hidden")} within {StateChangeTimeoutMs} ms.");
+    }
+
+    // Mirrors the app's list label: "<name> (<size in KB, 1 decimal place> KB)".
+    private static string UploadListLabel(string filePath) =>
+        string.Create(CultureInfo.InvariantCulture, $"{Path.GetFileName(filePath)} ({new FileInfo(filePath).Length / 1024.0:F1} KB)");
 
     private static string SelectionSummary(IEnumerable<string> selectedOptions) =>
         selectedOptions.Any() ? $"Selected: {string.Join(", ", selectedOptions)}" : "Nothing selected";

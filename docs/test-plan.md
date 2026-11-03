@@ -23,7 +23,7 @@ Solution, Playwright wiring, Chromium install, browser-launch + homepage-load sm
 
 The page now has **23 blocks in four groups** (Basic / Interactive / Complex / Advanced). The older Number Input, Color Picker, Time Picker, Range Input and Option A/B/C radio blocks no longer exist. Test IDs follow page order. Expected values come from the component source and should be confirmed in the running app before asserting. Blocks built on the shared `ElementBlock` render `Output: <value>` in `[data-testid=ui-output-<name>]`; the validator's `NormalizeOutput` already strips the prefix.
 
-19 of 23 are covered (`UiElementsTests.cs`); 4 remain.
+All 23 are covered (`UiElementsTests.cs`).
 
 ### Phase 2 — UI Elements: Basic elements
 
@@ -45,7 +45,7 @@ The page now has **23 blocks in four groups** (Basic / Interactive / Complex / A
 | TC-UIE-09 | Toggle switch | Turn the switch on, then off | `ui-output-toggle-switch`: `Off` (default) → `On` → `Off`. The `ui-toggle-switch` input is a transparent 16px box under `span.slider`, which intercepts clicks on it, so the test checks and unchecks the visible `label.switch` instead | **done** |
 | TC-UIE-10 | Slider | Set `ui-slider` to 0, 75 and 100 | `ui-slider-output`: `Value: 50` by default, then each value set | **done** |
 | TC-UIE-11 | Date input | Fill `ui-date-input` with `2026-11-03`, then clear it | `ui-date-output`: `No date selected` → `Selected date: 2026-11-03` → `No date selected` | **done** |
-| TC-UIE-12 | File upload | Upload two generated files (1024 B and 2048 B), then click `ui-file-upload-clear-button` | `ui-file-upload-item-0/1` = `<name> (1.0 KB)` / `<name> (2.0 KB)`; after clearing, `ui-file-upload-list` is gone | pending |
+| TC-UIE-12 | File upload | Upload two generated files (1024 B and 2048 B), then click `ui-file-upload-clear-button` | `ui-file-upload-item-0/1` = `<name> (1.0 KB)` / `<name> (2.0 KB)`; after clearing, `ui-file-upload-list` is gone | **done** |
 | TC-UIE-13 | Search input | `[Theory]`: type `ap`, `BERRY` (case-insensitive) or `zzz`, then clear `ui-search-input` | `ap` → `Apple, Apricot, Grape`; `BERRY` → `Blueberry`; `zzz` and empty → `ui-search-results` not rendered | **done** |
 | TC-UIE-14 | Password input | Type a value into `ui-password-input`; click `ui-password-toggle-visibility` twice | `type` attribute goes password → text → password; button reads Show → Hide → Show; the value is kept throughout (there is no output box) | **done** |
 
@@ -62,10 +62,10 @@ The page now has **23 blocks in four groups** (Basic / Interactive / Complex / A
 
 | ID | Block | Steps | Expected | Status |
 |---|---|---|---|---|
-| TC-UIE-19 | Progress bar | Click `ui-progress-start-button` and wait for it to finish (about 4 s) | Button disabled while running. Ends with `ui-progress-value` = `100%`, `aria-valuenow=100` and the button reading `Restart` (enabled) | pending |
+| TC-UIE-19 | Progress bar | Click `ui-progress-start-button` and wait for it to finish (about 4 s) | Button disabled while running. Ends with `ui-progress-value` = `100%`, `aria-valuenow=100` and the button reading `Restart` (enabled) | **done** |
 | TC-UIE-20 | Toast notification | Click `ui-toast-button` | `ui-output-toast`: `No toast shown` → `Success! Action completed.`, and `.toast[role=alert]` is visible (it has no testid and is never dismissed) | **done** |
-| TC-UIE-21 | Modal dialog | Open with `ui-modal-open-button`, then close it three ways: the Close button, the Escape key, and a click on the overlay outside the dialog | After each open `ui-modal-dialog` is visible; after each close it is hidden. Run as an xUnit `[Theory]` over the close method | pending |
-| TC-UIE-22 | Tooltip | Hover `ui-tooltip-trigger`, then move away; also focus and then blur it | `.tooltip-wrapper .tooltip` ("This is a tooltip") is visible only while hovered or focused | pending |
+| TC-UIE-21 | Modal dialog | Open with `ui-modal-open-button`, then close it three ways: the Close button, the Escape key, and a click on the overlay outside the dialog | After each open `ui-modal-dialog` is visible; after each close it is hidden. Run as an xUnit `[Theory]` over the close method | **done** |
+| TC-UIE-22 | Tooltip | Two tests: hover `ui-tooltip-trigger`, then move to the block title; focus it, then blur it | `.tooltip-wrapper .tooltip` ("This is a tooltip") is visible only while hovered or focused | **done** |
 | TC-UIE-23 | Star rating | Click `ui-star-4`, then `ui-star-1` | `ui-output-star-rating`: `No rating` → `4 stars` → `1 star`; the number of `.star.active` matches the rating | **done** |
 
 ### Phase 4 — Forms
