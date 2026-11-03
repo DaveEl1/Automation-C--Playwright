@@ -28,6 +28,21 @@ public class UiElementsLocators : BaseLocators
     public ILocator Toast { get; }
     public ILocator StarRatingOutput { get; }
     public ILocator ActiveStars { get; }
+    public ILocator MultiSelectDropdown { get; }
+    public ILocator MultiSelectDropdownOutput { get; }
+    public ILocator PasswordInput { get; }
+    public ILocator PasswordVisibilityToggle { get; }
+    public ILocator SearchInput { get; }
+    public ILocator SearchResults { get; }
+    public ILocator SearchResultItems { get; }
+    public ILocator AccordionHeaders { get; }
+    public ILocator AccordionContents { get; }
+    public ILocator SelectedTabs { get; }
+    public ILocator TabsOutput { get; }
+    public ILocator DataTableNameCells { get; }
+    public ILocator PaginationPreviousButton { get; }
+    public ILocator PaginationNextButton { get; }
+    public ILocator PaginationOutput { get; }
 
     public UiElementsLocators(IPage page) : base(page)
     {
@@ -57,6 +72,21 @@ public class UiElementsLocators : BaseLocators
         Toast = Page.Locator("section.ui-element-block").Filter(new() { Has = ToastButton }).GetByRole(AriaRole.Alert);
         StarRatingOutput = Page.Locator("[data-testid=ui-output-star-rating]");
         ActiveStars = Page.Locator("[data-testid^='ui-star-'].active");
+        MultiSelectDropdown = Page.Locator("[data-testid=ui-multi-select-dropdown]");
+        MultiSelectDropdownOutput = Page.Locator("[data-testid=ui-multi-select-dropdown-output]");
+        PasswordInput = Page.Locator("[data-testid=ui-password-input]");
+        PasswordVisibilityToggle = Page.Locator("[data-testid=ui-password-toggle-visibility]");
+        SearchInput = Page.Locator("[data-testid=ui-search-input]");
+        SearchResults = Page.Locator("[data-testid=ui-search-results]");
+        SearchResultItems = SearchResults.Locator("li");
+        AccordionHeaders = Page.Locator("[data-testid^='ui-accordion-header-']");
+        AccordionContents = Page.Locator("[data-testid^='ui-accordion-content-']");
+        SelectedTabs = Page.Locator("[data-testid^='ui-tab-'][aria-selected=true]");
+        TabsOutput = Page.Locator("[data-testid=ui-tabs-output]");
+        DataTableNameCells = Page.Locator("[data-testid^='ui-data-table-row-'] td:first-child");
+        PaginationPreviousButton = Page.Locator("[data-testid=ui-pagination-prev-button]");
+        PaginationNextButton = Page.Locator("[data-testid=ui-pagination-next-button]");
+        PaginationOutput = Page.Locator("[data-testid=ui-pagination-output]");
     }
 
     public ILocator MultiCheckbox(string option) =>
@@ -67,6 +97,25 @@ public class UiElementsLocators : BaseLocators
 
     public ILocator Star(int rating) =>
         Page.Locator($"[data-testid=ui-star-{rating}]");
+
+    public ILocator AccordionHeader(int index) =>
+        Page.Locator($"[data-testid=ui-accordion-header-{index}]");
+
+    public ILocator AccordionContent(int index) =>
+        Page.Locator($"[data-testid=ui-accordion-content-{index}]");
+
+    public ILocator Tab(string tabId) =>
+        Page.Locator($"[data-testid=ui-tab-{tabId}]");
+
+    public ILocator DataTableSortButton(DataTableColumn column) =>
+        Page.Locator($"[data-testid=ui-data-table-sort-{column.ToString().ToLowerInvariant()}]");
+
+    // aria-sort lives on the <th>, which has no testid; scope it from the sort button inside it.
+    public ILocator DataTableHeader(DataTableColumn column) =>
+        Page.Locator("th").Filter(new() { Has = DataTableSortButton(column) });
+
+    public ILocator PaginationPage(int page) =>
+        Page.Locator($"[data-testid=ui-pagination-page-{page}]");
 
     private static string Slug(string option) =>
         string.Join('-', option.ToLowerInvariant().Split(' ', StringSplitOptions.RemoveEmptyEntries));

@@ -23,7 +23,7 @@ Solution, Playwright wiring, Chromium install, browser-launch + homepage-load sm
 
 The page now has **23 blocks in four groups** (Basic / Interactive / Complex / Advanced). The older Number Input, Color Picker, Time Picker, Range Input and Option A/B/C radio blocks no longer exist. Test IDs follow page order. Expected values come from the component source and should be confirmed in the running app before asserting. Blocks built on the shared `ElementBlock` render `Output: <value>` in `[data-testid=ui-output-<name>]`; the validator's `NormalizeOutput` already strips the prefix.
 
-12 of 23 are covered (`UiElementsTests.cs`); 11 remain.
+19 of 23 are covered (`UiElementsTests.cs`); 4 remain.
 
 ### Phase 2 — UI Elements: Basic elements
 
@@ -36,7 +36,7 @@ The page now has **23 blocks in four groups** (Basic / Interactive / Complex / A
 | TC-UIE-05 | Multi checkboxes | Check/uncheck Email, SMS, Push notifications | `ui-multi-checkboxes-output` lists the selection | **done** |
 | TC-UIE-06 | Radio group | Select Quarterly → Annual → Monthly | `ui-radio-group-output` = `Selected: <option>` | **done** |
 | TC-UIE-07 | Dropdown (single select) | Assert default; select `Canada` in `ui-single-dropdown`, then reselect the placeholder (`""`) | `ui-output-single-dropdown`: `No option selected` → `Canada` → `No option selected` | **done** |
-| TC-UIE-08 | Multi select dropdown | Select `Engineering` + `Sales` in `ui-multi-select-dropdown`, then deselect all | `ui-multi-select-dropdown-output`: `Nothing selected` → `Selected: Engineering, Sales` (option order, not click order) → `Nothing selected` | pending |
+| TC-UIE-08 | Multi select dropdown | Select `Engineering` + `Sales` in `ui-multi-select-dropdown`, then `Support` + `Accounting`, then deselect all | `ui-multi-select-dropdown-output`: `Nothing selected` → `Selected: Engineering, Sales` → `Selected: Accounting, Support` (option order, not pick order) → `Nothing selected` | **done** |
 
 ### Phase 3a — UI Elements: Interactive elements
 
@@ -46,17 +46,17 @@ The page now has **23 blocks in four groups** (Basic / Interactive / Complex / A
 | TC-UIE-10 | Slider | Set `ui-slider` to 0, 75 and 100 | `ui-slider-output`: `Value: 50` by default, then each value set | **done** |
 | TC-UIE-11 | Date input | Fill `ui-date-input` with `2026-11-03`, then clear it | `ui-date-output`: `No date selected` → `Selected date: 2026-11-03` → `No date selected` | **done** |
 | TC-UIE-12 | File upload | Upload two generated files (1024 B and 2048 B), then click `ui-file-upload-clear-button` | `ui-file-upload-item-0/1` = `<name> (1.0 KB)` / `<name> (2.0 KB)`; after clearing, `ui-file-upload-list` is gone | pending |
-| TC-UIE-13 | Search input | Type `ap`, then `zzz`, then clear `ui-search-input` | `ap` → results `Apple, Apricot, Grape`; `zzz` and empty → `ui-search-results` not rendered | pending |
-| TC-UIE-14 | Password input | Type a value into `ui-password-input`; click `ui-password-toggle-visibility` twice | `type` attribute goes password → text → password; button reads Show → Hide → Show; the value is kept throughout (there is no output box) | pending |
+| TC-UIE-13 | Search input | `[Theory]`: type `ap`, `BERRY` (case-insensitive) or `zzz`, then clear `ui-search-input` | `ap` → `Apple, Apricot, Grape`; `BERRY` → `Blueberry`; `zzz` and empty → `ui-search-results` not rendered | **done** |
+| TC-UIE-14 | Password input | Type a value into `ui-password-input`; click `ui-password-toggle-visibility` twice | `type` attribute goes password → text → password; button reads Show → Hide → Show; the value is kept throughout (there is no output box) | **done** |
 
 ### Phase 3b — UI Elements: Complex components
 
 | ID | Block | Steps | Expected | Status |
 |---|---|---|---|---|
-| TC-UIE-15 | Accordion | Assert default; click header 1; click header 1 again | Default: `ui-accordion-content-0` visible, header 0 `aria-expanded=true`. After the first click only content 1 is visible ("Items can be returned within 30 days…"). After the second click no content is visible | pending |
-| TC-UIE-16 | Tabs | Click `ui-tab-activity`, then `ui-tab-settings` | `ui-tabs-output` shows the matching tab content; the clicked tab has `aria-selected=true` | pending |
-| TC-UIE-17 | Data table | Click sort Price, Price again, then Name | Price ↑: USB-C hub, Monitor arm, Mechanical keyboard, Office chair, Standing desk. Price ↓: the reverse. Name ↑: Mechanical keyboard, Monitor arm, Office chair, Standing desk, USB-C hub. `<th aria-sort>` matches each step | pending |
-| TC-UIE-18 | Pagination | Assert default; Next; page 7; Previous | `ui-pagination-output` goes `Page 1 of 7` (Previous disabled) → `Page 2 of 7` → `Page 7 of 7` (Next disabled) → `Page 6 of 7` | pending |
+| TC-UIE-15 | Accordion | `[Theory]` over items 1 and 2: assert default; click the header; click it again | Default: `ui-accordion-content-0` visible, header 0 `aria-expanded=true`. After the first click only that item's content is visible, with its text. After the second click no content is visible | **done** |
+| TC-UIE-16 | Tabs | `[Theory]` over overview, activity and settings: click `ui-tab-<id>` | `ui-tabs-output` shows the matching tab content; the clicked tab is the only one with `aria-selected=true` | **done** |
+| TC-UIE-17 | Data table | Click sort Price, Price again, then Name | Price ↑: USB-C hub, Monitor arm, Mechanical keyboard, Office chair, Standing desk. Price ↓: the reverse. Name ↑: Mechanical keyboard, Monitor arm, Office chair, Standing desk, USB-C hub. `<th aria-sort>` matches each step | **done** |
+| TC-UIE-18 | Pagination | Assert default; Next; page 7; Previous | `ui-pagination-output` goes `Page 1 of 7` (Previous disabled) → `Page 2 of 7` → `Page 7 of 7` (Next disabled) → `Page 6 of 7` | **done** |
 
 ### Phase 3c — UI Elements: Advanced elements
 

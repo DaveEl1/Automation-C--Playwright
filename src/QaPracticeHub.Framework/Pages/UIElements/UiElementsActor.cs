@@ -44,4 +44,25 @@ public class UiElementsActor : BaseActor<UiElementsLocators>
     public Task ClickShowToastAsync() => ClickAction.ClickAsync(Locators.ToastButton);
 
     public Task RateAsync(int stars) => ClickAction.ClickAsync(Locators.Star(stars));
+
+    public Task SelectMultiSelectOptionsAsync(IEnumerable<string> options) =>
+        SelectAction.SelectOptionsAsync(Locators.MultiSelectDropdown, options);
+
+    public Task PopulatePasswordAsync(string password) => TypeTextAction.TypeAsync(Locators.PasswordInput, password);
+
+    public Task TogglePasswordVisibilityAsync() => ClickAction.ClickAsync(Locators.PasswordVisibilityToggle);
+
+    public Task SearchAsync(string query) => TypeTextAction.TypeAsync(Locators.SearchInput, query);
+
+    public Task ClickAccordionHeaderAsync(int index) => ClickAction.ClickAsync(Locators.AccordionHeader(index));
+
+    public Task OpenTabAsync(string tabId) => ClickAction.ClickAsync(Locators.Tab(tabId));
+
+    public Task SortDataTableAsync(DataTableColumn column) => ClickAction.ClickAsync(Locators.DataTableSortButton(column));
+
+    public Task GoToNextPageAsync() => ClickAction.ClickAsync(Locators.PaginationNextButton);
+
+    public Task GoToPreviousPageAsync() => ClickAction.ClickAsync(Locators.PaginationPreviousButton);
+
+    public Task GoToPageAsync(int page) => ClickAction.ClickAsync(Locators.PaginationPage(page));
 }
