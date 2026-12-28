@@ -14,6 +14,10 @@ public sealed class PlaywrightPage : IPage
 
     public Task GotoAsync(string url) => _page.GotoAsync(url);
 
+    public Task GoBackAsync() => _page.GoBackAsync();
+
+    public Task GoForwardAsync() => _page.GoForwardAsync();
+
     public Task<string> TitleAsync() => _page.TitleAsync();
 
     public Microsoft.Playwright.ILocator Locator(string selector) => _page.Locator(selector);

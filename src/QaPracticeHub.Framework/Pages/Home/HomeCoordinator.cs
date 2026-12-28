@@ -47,6 +47,35 @@ public class HomeCoordinator : BaseCoordinator<HomePage>
             });
     }
 
+    public async Task<ValidationResult> RunDirectLinkWorkflowAsync(AppSection section)
+    {
+        await Page.OpenDirectlyAsync(section);
+        return await _validator.ValidateSectionShownAsync(section);
+    }
+
+    public async Task<ValidationResult> RunBackAndForwardWorkflowAsync(AppSection first, AppSection second)
+    {
+        await Page.GoToAsync();
+        return await RunStepsAsync(
+            () => OpenSectionAndValidateAsync(first),
+            () => OpenSectionAndValidateAsync(second),
+            async () =>
+            {
+                await Page.GoBackAsync();
+                return await _validator.ValidateSectionShownAsync(first);
+            },
+            async () =>
+            {
+                await Page.GoBackAsync();
+                return await _validator.ValidateSectionShownAsync(AppSection.Home);
+            },
+            async () =>
+            {
+                await Page.GoForwardAsync();
+                return await _validator.ValidateSectionShownAsync(first);
+            });
+    }
+
     private async Task<ValidationResult> OpenSectionAndValidateAsync(AppSection section)
     {
         await _actor.OpenSectionAsync(section);

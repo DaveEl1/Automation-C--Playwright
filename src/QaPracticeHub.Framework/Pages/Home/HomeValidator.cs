@@ -11,12 +11,16 @@ public class HomeValidator : BaseValidator<HomeLocators>
     {
     }
 
-    // The app keeps the same URL for every section, so the heading and the highlighted nav button show where we are.
+    // Back and Forward render later than a click, so wait for the heading first. The wait's result is not needed: if the
+    // heading never appears, the comparison reports what was there instead.
     public async Task<ValidationResult> ValidateSectionShownAsync(AppSection section)
     {
         string expectedHeading = section == AppSection.Home ? HomeHeading : section.Label();
+        await ValidateVisibilityAsync("page heading", Locators.NamedSectionHeading(expectedHeading), true);
+
         return FirstFailure(
             CompareSequence("page heading", await ReadTextAction.GetAllInnerTextsAsync(Locators.SectionHeading), new[] { expectedHeading }),
-            CompareSequence("current nav button", await ReadTextAction.GetAllInnerTextsAsync(Locators.CurrentNavButtons), new[] { section.Label() }));
+            CompareSequence("current nav button", await ReadTextAction.GetAllInnerTextsAsync(Locators.CurrentNavButtons), new[] { section.Label() }),
+            Compare("URL path", await ReadPathAction.GetPathAsync(Locators.NavBar), section.Path()));
     }
 }

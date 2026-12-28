@@ -12,6 +12,12 @@ public interface IPage
     /// <summary>Navigates to a URL and waits for load.</summary>
     Task GotoAsync(string url);
 
+    /// <summary>Goes one step back in the browser history, like the Back button.</summary>
+    Task GoBackAsync();
+
+    /// <summary>Goes one step forward in the browser history, like the Forward button.</summary>
+    Task GoForwardAsync();
+
     /// <summary>Returns the document title.</summary>
     Task<string> TitleAsync();
 

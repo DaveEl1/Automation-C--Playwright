@@ -26,7 +26,7 @@ dotnet test tests\QaPracticeHub.Tests
 
 Tests are headed by default; set `$env:HEADLESS = "true"` first for a faster run (2026-12-28, 91 tests: 78 s headed, 52 s headless). `BrowserFixture` starts one browser per test class. New test classes take it in their constructor: `public class XTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)`.
 
-The app must be running at http://localhost:5173: run `npm run dev` in `C:\Dev\React Automation Example`, or start the `reach-catalog` entry in `.claude/launch.json` from the Claude desktop browser pane. Deep links render Home, so pages open their section through the nav button (`BasePage.GoToAsync`).
+The app must be running at http://localhost:5173: run `npm run dev` in `C:\Dev\React Automation Example`, or start the `reach-catalog` entry in `.claude/launch.json` from the Claude desktop browser pane. `BasePage.GoToAsync` opens a section through its nav button; `HomePage.OpenDirectlyAsync` opens its address.
 
 ## Patterns established so far (reuse for the remaining phases)
 
@@ -38,6 +38,7 @@ The app must be running at http://localhost:5173: run `npm run dev` in `C:\Dev\R
 - **Test data:** use `[Theory]` + `InlineData` when the same journey runs over several inputs. Generate fixture files in the test with exact sizes and delete them in `finally` (see `FileUpload_ListsAndClearsFiles`).
 - **API-backed pages (Products):** wait for a loaded table before counting rows, and wait for the end state of a save (row, heading or closed dialog) before reading values. To prove something was *not* saved, check that no save is in progress; a row count alone would pass before the 400 ms call finishes.
 - **Records for multi-field data:** `ProductDetails` carries a product as entered or as shown, so tests vary one field with `with`. Several forms work the same way (`RegistrationDetails`, `CardDetails`, `ShippingDetails`, `AccountSettings`, `SearchFilters`), which keeps methods within the four-parameter limit in `CodingStandards.md`.
+- **Dates:** never hard-code a date that will pass. Work out expiry dates from today, or use one far in the future (see the card payment tests).
 - **Defaults:** test a form's defaults with a separate `RunDefault<Form>WorkflowAsync` that leaves those controls alone, so the confirmation proves what was preselected.
 - **Elements without testids** (toast, tooltip, table headers/cells, toggle label) are scoped from the nearest testid with `Filter(new() { Has = ... })` and live only in the locators class.
 

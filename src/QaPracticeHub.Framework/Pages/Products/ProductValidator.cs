@@ -62,6 +62,12 @@ public class ProductValidator : BaseValidator<ProductLocators>
     public Task<ValidationResult> ValidateAddFormShownAsync() =>
         ValidateVisibilityAsync("add product form", Locators.FormHeading(AddFormTitle), true);
 
+    public async Task<ValidationResult> ValidateEmptyAddFormAsync()
+    {
+        ValidationResult shown = await ValidateAddFormShownAsync();
+        return shown.Passed ? await ValidateFormValuesAsync(ProductDetails.Empty) : shown;
+    }
+
     public async Task<ValidationResult> ValidateEditFormAsync(ProductDetails expected)
     {
         ValidationResult shown = await ValidateVisibilityAsync(
@@ -96,14 +102,14 @@ public class ProductValidator : BaseValidator<ProductLocators>
     public Task<ValidationResult> ValidateDeleteFailedAsync(string expectedError) =>
         ValidateMessageAsync("delete error", Locators.DeleteDialogError, expectedError);
 
-    // A failed load shows its error in place of the table.
-    public async Task<ValidationResult> ValidateLoadFailedAsync(string expectedError)
-    {
-        ValidationResult error = await ValidateMessageAsync("load error", Locators.LoadErrorMessage, expectedError);
-        return error.Passed
-            ? Compare("product table visible", await VisibilityAction.IsVisibleAsync(Locators.ProductTable), false)
-            : error;
-    }
+    public Task<ValidationResult> ValidateLoadFailedAsync(string expectedError) =>
+        ValidateMessageAsync("load error", Locators.LoadErrorMessage, expectedError);
+
+    public async Task<ValidationResult> ValidateNoLoadErrorAsync() =>
+        Compare("load error visible", await VisibilityAction.IsVisibleAsync(Locators.LoadErrorBanner), false);
+
+    public async Task<ValidationResult> ValidateFocusedDialogButtonAsync(string expectedButton) =>
+        Compare("focused dialog button", await ReadIfVisibleAsync(Locators.FocusedDialogButton), expectedButton);
 
     private async Task<ValidationResult> ValidateFormValuesAsync(ProductDetails expected)
     {

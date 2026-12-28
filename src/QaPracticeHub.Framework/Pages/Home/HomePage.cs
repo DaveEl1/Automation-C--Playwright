@@ -11,4 +11,11 @@ public class HomePage : BasePage<HomeLocators>
     public HomePage(IPage page) : base(page, new HomeLocators(page))
     {
     }
+
+    // Opens the section's own address, like a bookmark, instead of clicking through from Home.
+    public Task OpenDirectlyAsync(AppSection section) => Page.GotoAsync(new Uri(new Uri(BaseUrl), section.Path()).ToString());
+
+    public Task GoBackAsync() => Page.GoBackAsync();
+
+    public Task GoForwardAsync() => Page.GoForwardAsync();
 }

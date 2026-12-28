@@ -41,7 +41,7 @@ public class ProductTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
     public async Task AddProduct_EmptyForm_ShowsAllErrors()
     {
         ValidationResult result = await WithProductCoordinatorAsync(coordinator => coordinator.RunInvalidAddWorkflowAsync(
-            new ProductDetails("", "", "", "", ""),
+            ProductDetails.Empty,
             new Dictionary<ProductField, string>
             {
                 [ProductField.Name] = "Name is required.",
@@ -76,6 +76,14 @@ public class ProductTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
             entered, new Dictionary<ProductField, string> { [field] = expectedError }));
 
         Assert.True(result.Passed, $"Expected only the {field} error and no new product. {result.Message}");
+    }
+
+    [Fact]
+    public async Task AddProduct_Cancelled_ClearsForm()
+    {
+        ValidationResult result = await WithProductCoordinatorAsync(coordinator => coordinator.RunCancelAddWorkflowAsync(_widget));
+
+        Assert.True(result.Passed, $"Expected cancelling to clear the form and add nothing. {result.Message}");
     }
 
     [Fact]
@@ -124,6 +132,15 @@ public class ProductTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
             coordinator.RunCancelDeleteWorkflowAsync(_laptopStandShown));
 
         Assert.True(result.Passed, $"Expected the product to stay after cancelling. {result.Message}");
+    }
+
+    [Fact]
+    public async Task DeleteDialog_KeepsKeyboardFocusInside()
+    {
+        ValidationResult result = await WithProductCoordinatorAsync(coordinator =>
+            coordinator.RunDeleteDialogFocusWorkflowAsync(_laptopStandShown));
+
+        Assert.True(result.Passed, $"Expected Tab to stay within the delete dialog. {result.Message}");
     }
 
     [Fact]

@@ -78,7 +78,7 @@ Validation-focused; all forms are `novalidate`, so expected messages come from a
 | TC-FRM-02 | Create account | Submit empty → required-field messages; short password and mismatched confirm rejected; valid submit succeeds | **done** |
 | TC-FRM-03 | Contact us | Subject defaults to General; `[Theory]` over the other three subjects. `[Theory]`: missing name, missing or malformed email, missing or short message each show their message | **done** |
 | TC-FRM-04 | Choose a plan | Defaults (Pro, monthly, $29.00) shown in the confirmation. `[Theory]`: Basic monthly, Pro yearly, Enterprise yearly with the 20% discount. Empty and malformed email rejected | **done** |
-| TC-FRM-05 | Card payment | 4242 4242 4242 4242 accepted with spaces, dashes or neither, and with a 3 or 4 digit CVC. `[Theory]`: missing cardholder, 15 digits, a letter in the number, month 13 and a 2 digit CVC rejected | **done** |
+| TC-FRM-05 | Card payment | 4242 4242 4242 4242 accepted with spaces, dashes or neither, with a 3 or 4 digit CVC, and until its expiry month ends. `[Theory]`: missing cardholder, 15 digits, a letter in the number, month 13, an expired card and a 2 digit CVC rejected; so is a card that expired last month | **done** |
 | TC-FRM-06 | Quick feedback | Submits with and without the optional comments. Rating and recommendation each required | **done** |
 | TC-FRM-07 | Account settings | Defaults (Light, email + push) shown in the confirmation. `[Theory]` over themes and notification channels, including none. Username required | **done** |
 | TC-FRM-08 | Search & filter | Untouched form → `Showing all products.` `[Theory]`: all filters, category only, equal min and max price. Min above max rejected. There is no results table on this page, so the tests check the feedback message | **done** |
@@ -91,20 +91,22 @@ All in `ProductTests.cs`. Every workflow checks the product count before and aft
 
 | ID | Scenario | Focus | Status |
 |---|---|---|---|
-| TC-PRD-01 | Add product (valid) | All five fields → new row with the entered values, count 4 → 5. Blank category and zero stock → `General` and `Out of stock` | **done** |
+| TC-PRD-01 | Add product (valid) | All five fields → new row with the entered values, count 4 → 5, and an empty form. Blank category and zero stock → `General` and `Out of stock`. Cancel clears the form | **done** |
 | TC-PRD-02 | Add product (invalid/empty) | Empty form shows all four errors at once. `[Theory]`: too long name or SKU, duplicate SKU, zero or negative price, negative or fractional stock each show only their own error. No row added | **done** |
 | TC-PRD-03 | Edit product | Form is pre-filled; changing the price updates the row. Another product's SKU is rejected. Cancel leaves the row unchanged | **done** |
-| TC-PRD-04 | Delete product | Dialog names the product. Confirm removes the row, count 4 → 3. Cancel keeps it | **done** |
-| TC-PRD-05 | Simulate API errors | One test each for load, add, edit and delete: the error shows, entered values are kept, and the retry succeeds once the toggle is off | **done** |
+| TC-PRD-04 | Delete product | Dialog names the product. Confirm removes the row, count 4 → 3. Cancel keeps it. Tab and Shift+Tab stay within the dialog | **done** |
+| TC-PRD-05 | Simulate API errors | One test each for load, add, edit and delete: the error shows, the loaded products and entered values are kept, and the retry succeeds once the toggle is off | **done** |
 
 ### Phase 6 — Home & navigation (done)
 
-All in `HomeTests.cs`. The app has no routing (its URL is always `/`), so the tests check the page heading and the current nav button instead of a route.
+All in `HomeTests.cs`. Every check covers the page heading, the current nav button and the URL path.
 
 | ID | Scenario | Focus | Status |
 |---|---|---|---|
 | TC-HOME-01 | Nav bar | `[Theory]`: Home → Products, Forms or UI Elements → Home. The brand button also returns Home | **done** |
 | TC-HOME-02 | CTA | "Open product manager" opens Products | **done** |
+| TC-HOME-03 | Direct links | `[Theory]`: opening each section's address shows that section | **done** |
+| TC-HOME-04 | Browser history | Home → Products → Forms, then Back, Back and Forward each show the right section | **done** |
 
 ## Definition of done (per test case)
 

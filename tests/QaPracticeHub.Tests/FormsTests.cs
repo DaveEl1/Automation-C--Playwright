@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Runtime.CompilerServices;
 using QaPracticeHub.Framework.Base;
 using QaPracticeHub.Framework.Pages.Forms;
@@ -7,6 +8,8 @@ namespace QaPracticeHub.Tests;
 
 public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
 {
+    private const string FarFutureExpiry = "12/99";
+
     [Fact]
     public async Task SignInForm_UpdatesWithEnteredCredentials()
     {
@@ -127,17 +130,18 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
     public async Task PaymentForm_AcceptsValidCard(string cardNumber, string cvc)
     {
         ValidationResult result = await WithFormsCoordinatorAsync(coordinator => coordinator.RunPaymentWorkflowAsync(
-            new CardDetails("Frank Moss", cardNumber, "12/29", cvc), expectedLastFourDigits: "4242"));
+            new CardDetails("Frank Moss", cardNumber, FarFutureExpiry, cvc), expectedLastFourDigits: "4242"));
 
         Assert.True(result.Passed, $"Expected the payment to be authorized. {result.Message}");
     }
 
     [Theory]
     [InlineData("", "", "", "", "Cardholder name is required.")]
-    [InlineData("Frank Moss", "4242 4242 4242 424", "12/29", "123", "Card number must be 16 digits.")]
-    [InlineData("Frank Moss", "4242 4242 4242 424x", "12/29", "123", "Card number must be 16 digits.")]
+    [InlineData("Frank Moss", "4242 4242 4242 424", FarFutureExpiry, "123", "Card number must be 16 digits.")]
+    [InlineData("Frank Moss", "4242 4242 4242 424x", FarFutureExpiry, "123", "Card number must be 16 digits.")]
     [InlineData("Frank Moss", "4242 4242 4242 4242", "13/29", "123", "Expiry must be in MM/YY format.")]
-    [InlineData("Frank Moss", "4242 4242 4242 4242", "12/29", "12", "CVC must be 3 or 4 digits.")]
+    [InlineData("Frank Moss", "4242 4242 4242 4242", "01/20", "123", "Card has expired.")]
+    [InlineData("Frank Moss", "4242 4242 4242 4242", FarFutureExpiry, "12", "CVC must be 3 or 4 digits.")]
     public async Task PaymentForm_ErrorsWithInvalidCard(string cardholder, string cardNumber, string expiry, string cvc, string expectedError)
     {
         CardDetails card = new(cardholder, cardNumber, expiry, cvc);
@@ -145,6 +149,26 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
             coordinator.RunInvalidPaymentWorkflowAsync(card, expectedError));
 
         Assert.True(result.Passed, $"Expected the payment form to show an error for an invalid card. {result.Message}");
+    }
+
+    [Fact]
+    public async Task PaymentForm_AcceptsCardInItsExpiryMonth()
+    {
+        CardDetails card = new("Frank Moss", "4242 4242 4242 4242", ExpiryMonthsFromNow(0), "123");
+        ValidationResult result = await WithFormsCoordinatorAsync(coordinator =>
+            coordinator.RunPaymentWorkflowAsync(card, expectedLastFourDigits: "4242"));
+
+        Assert.True(result.Passed, $"Expected a card to be accepted until its expiry month ends. {result.Message}");
+    }
+
+    [Fact]
+    public async Task PaymentForm_RejectsCardThatExpiredLastMonth()
+    {
+        CardDetails card = new("Frank Moss", "4242 4242 4242 4242", ExpiryMonthsFromNow(-1), "123");
+        ValidationResult result = await WithFormsCoordinatorAsync(coordinator =>
+            coordinator.RunInvalidPaymentWorkflowAsync(card, "Card has expired."));
+
+        Assert.True(result.Passed, $"Expected a card to be rejected once its expiry month has ended. {result.Message}");
     }
 
     [Theory]
@@ -280,6 +304,9 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
 
         Assert.True(result.Passed, $"Expected the shipping form to show an error for an invalid address. {result.Message}");
     }
+
+    private static string ExpiryMonthsFromNow(int months) =>
+        DateTime.Today.AddMonths(months).ToString("MM/yy", CultureInfo.InvariantCulture);
 
     private Task<ValidationResult> WithFormsCoordinatorAsync(
         Func<FormsCoordinator, Task<ValidationResult>> workflow, [CallerMemberName] string testName = "") =>

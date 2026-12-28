@@ -34,8 +34,9 @@ public class ProductActor : BaseActor<ProductLocators>
 
     public Task SetErrorSimulationAsync(bool enabled) => ToggleAction.SetAsync(Locators.SimulateErrorsToggle, enabled);
 
-    // For use while the delete dialog is open: its overlay blocks clicks on the toggle, but the keyboard still reaches it.
-    public Task SwitchErrorSimulationByKeyboardAsync() => PressKeyAction.PressAsync(Locators.SimulateErrorsToggle, "Space");
+    public Task TabForwardInDialogAsync() => PressKeyAction.PressAsync(Locators.FocusedDialogButton, "Tab");
+
+    public Task TabBackwardInDialogAsync() => PressKeyAction.PressAsync(Locators.FocusedDialogButton, "Shift+Tab");
 
     public Task RetryLoadingAsync() => ClickAction.ClickAsync(Locators.TryAgainButton);
 }

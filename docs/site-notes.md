@@ -2,7 +2,7 @@
 
 Local SPA with four client-side sections, reachable via the top nav bar. Shared chrome and Home re-verified 2026-12-28 against the running app and its source.
 
-**There is no routing.** The URL stays at `/` in every section, the document title never changes, and no history entries are added, so the browser's Back button leaves the app. The paths in the headings below are only labels; opening one directly renders Home. To check which section is open, use the page heading and the current nav button.
+**Each section has its own path** (`/`, `/products`, `/forms`, `/ui-elements`). Opening a path directly or reloading keeps the section, and Back and Forward move between the sections visited. Unknown paths open Home. The document title never changes. To check which section is open, use the page heading, the current nav button and the path.
 
 ## Shared chrome (all pages)
 
@@ -58,14 +58,13 @@ Products live in memory and reset to the four seed rows on page load. Every load
 | Price | `Price must be a number greater than zero.` |
 | Stock | `Stock must be a whole number of zero or more.` |
 
+- **Add:** the form is empty again after a successful save and after `Cancel`.
 - **Edit:** the same form switches to the heading `Edit <name>` and the button `Save changes`, pre-filled with raw values (`89.5`, not `$89.50`). Saving or cancelling returns it to `Add a product`. The submit button is disabled only while a save is in progress.
-- **Delete:** opens a `role=dialog` named "Delete product" with `Are you sure you want to delete "<name>" (<sku>)? This cannot be undone.` and the buttons `Cancel` and `Delete product`.
+- **Delete:** opens a `role=dialog` named "Delete product" with `Are you sure you want to delete "<name>" (<sku>)? This cannot be undone.` and the buttons `Cancel` and `Delete product`. Focus starts on `Cancel`, and Tab stays within the dialog.
 - **Simulated errors:** every failure reads `Simulated API failure. Disable "Simulate API errors" and try again.`
-  - Turning the toggle on reloads the list, which fails: `.banner-error` with a `Try again` button replaces the table and the count. Turning it off does not reload; `Try again` does.
-  - The table is hidden while the banner shows, so to see an edit or delete fail, open the form or dialog before turning the toggle on. The dialog's overlay blocks clicks on the toggle, but the keyboard still reaches it.
+  - Turning the toggle on reloads the list, which fails: `.banner-error` with a `Try again` button appears, and the products already loaded stay in the table. Turning it off does not reload; `Try again` does.
+  - The table and count are hidden only while a load is in progress.
   - A failed save shows `p.form-error[role=alert]` in the form and keeps what was entered. A failed delete shows its error inside the dialog, which stays open.
-
-Possible app gaps (no test asserts them): after a successful add, the Add form keeps the old values, and `Cancel` does not clear it. The delete dialog does not keep keyboard focus inside itself; `RunDeleteErrorWorkflowAsync` relies on that, so it will need changing if the app fixes it.
 
 ## Forms (`/forms`)
 
@@ -96,19 +95,17 @@ Every form renders one result box, `.output-box.success` or `.output-box.error` 
 | Contact us | `Name is required.` → `Enter a valid email address.` (also when empty) → `Message must be at least 10 characters.` (also when empty) | `Message sent to {subject, lower case} team.` |
 | Public profile | `First name is required.` → `Last name is required.` | `Profile updated for {first} {last}.` (the bio is not mentioned) |
 | Choose a plan | `Enter a valid email address.` (also when empty) | `Subscribed to {Plan} ({cycle}) at ${price}/month.` Monthly prices are 9.00 / 29.00 / 99.00; yearly takes 20% off |
-| Card payment | `Cardholder name is required.` → `Card number must be 16 digits.` (spaces and dashes are ignored) → `Expiry must be in MM/YY format.` → `CVC must be 3 or 4 digits.` | `Payment authorized for card ending {last 4}.` |
+| Card payment | `Cardholder name is required.` → `Card number must be 16 digits.` (spaces and dashes are ignored) → `Expiry must be in MM/YY format.` → `Card has expired.` (from the first day after the expiry month) → `CVC must be 3 or 4 digits.` | `Payment authorized for card ending {last 4}.` |
 | Shipping details | `Full name is required.` → `Street address is required.` → `City is required.` → `Enter a valid postal code.` (under 3 characters) | `Order placed — shipping to {address}, {city} ({postal}).` |
 | Quick feedback | `Please select a rating.` → `Please answer the recommendation question.` | `Thanks! Your survey was submitted (rated {n}/5, would recommend: {yes/no}).`, with `, with comments` before the bracket when comments are filled |
 | Account settings | `Username is required.` | `Settings saved for {username} — theme: {theme}, notifications via {email, SMS, push / none}.` |
 | Search & filter | `Minimum price cannot be greater than maximum price.` | `Showing all products.`, or `Showing products ` + the active filters: `matching "{query}"`, `in {category}`, `from ${min}`, `up to ${max}`, `in stock only` |
 
-Possible app gap: Card payment checks only the expiry format, so an expired date such as `01/20` is authorized. No test asserts this either way.
-
 ## UI Elements (`/ui-elements`)
 
 Re-verified 2026-11-03 against the running app and its source (`C:\Dev\React Automation Example\src\components\ui-elements\`, one `.tsx` per block). Heading eyebrow: "Pattern library · 23 elements".
 
-**Navigation:** a deep link to `/ui-elements` renders the Home page, so reach this section by clicking the `UI Elements` nav button (`BasePage.GoToAsync` already does this).
+**Navigation:** `BasePage.GoToAsync` reaches this section by clicking the `UI Elements` nav button; opening `/ui-elements` directly works too.
 
 Layout: 23 `section.ui-element-block`s in four groups under `h2` — Basic elements, Interactive elements, Complex components, Advanced elements. Each block has an `h3` title. Every control has a `data-testid`; output boxes come in two shapes:
 

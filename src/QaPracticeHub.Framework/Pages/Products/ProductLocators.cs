@@ -38,6 +38,7 @@ public class ProductLocators : BaseLocators
     public ILocator DeleteDialogMessage => DeleteDialog.Locator("#confirm-dialog-message");
     public ILocator DeleteDialogError => DeleteDialog.GetByRole(AriaRole.Alert);
     public ILocator ConfirmDeleteButton => DeleteDialog.GetByRole(AriaRole.Button, new() { Name = "Delete product" });
+    public ILocator FocusedDialogButton => DeleteDialog.Locator("button:focus");
     public ILocator CancelDeleteButton => DeleteDialog.GetByRole(AriaRole.Button, new() { Name = "Cancel" });
 
     public ILocator FormHeading(string title) => Form.GetByRole(AriaRole.Heading, new() { Name = title, Exact = true });

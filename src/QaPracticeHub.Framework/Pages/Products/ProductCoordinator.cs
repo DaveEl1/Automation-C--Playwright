@@ -29,7 +29,23 @@ public class ProductCoordinator : BaseCoordinator<ProductPage>
                 await _actor.SubmitAddProductAsync();
                 return await _validator.ValidateProductRowAsync(shown);
             },
-            () => _validator.ValidateProductCountAsync(SeedProductCount + 1));
+            () => _validator.ValidateProductCountAsync(SeedProductCount + 1),
+            () => _validator.ValidateSaveSucceededAsync(),
+            () => _validator.ValidateEmptyAddFormAsync());
+    }
+
+    public async Task<ValidationResult> RunCancelAddWorkflowAsync(ProductDetails entered)
+    {
+        await Page.GoToAsync();
+        return await RunStepsAsync(
+            () => _validator.ValidateProductCountAsync(SeedProductCount),
+            async () =>
+            {
+                await _actor.PopulateProductAsync(entered);
+                await _actor.CancelFormAsync();
+                return await _validator.ValidateEmptyAddFormAsync();
+            },
+            () => _validator.ValidateProductCountAsync(SeedProductCount));
     }
 
     public async Task<ValidationResult> RunInvalidAddWorkflowAsync(
@@ -126,6 +142,32 @@ public class ProductCoordinator : BaseCoordinator<ProductPage>
             () => _validator.ValidateProductCountAsync(SeedProductCount));
     }
 
+    // Focus starts on Cancel, the safe choice, and Tab moves between the dialog's two buttons without leaving it.
+    public async Task<ValidationResult> RunDeleteDialogFocusWorkflowAsync(ProductDetails product)
+    {
+        await Page.GoToAsync();
+        return await RunStepsAsync(
+            () => _validator.ValidateProductCountAsync(SeedProductCount),
+            () => OpenDeleteDialogAndValidateAsync(product),
+            () => _validator.ValidateFocusedDialogButtonAsync("Cancel"),
+            async () =>
+            {
+                await _actor.TabForwardInDialogAsync();
+                return await _validator.ValidateFocusedDialogButtonAsync("Delete product");
+            },
+            async () =>
+            {
+                await _actor.TabForwardInDialogAsync();
+                return await _validator.ValidateFocusedDialogButtonAsync("Cancel");
+            },
+            async () =>
+            {
+                await _actor.TabBackwardInDialogAsync();
+                return await _validator.ValidateFocusedDialogButtonAsync("Delete product");
+            });
+    }
+
+    // A failed refresh keeps the products already loaded on screen.
     public async Task<ValidationResult> RunLoadErrorWorkflowAsync()
     {
         await Page.GoToAsync();
@@ -161,15 +203,14 @@ public class ProductCoordinator : BaseCoordinator<ProductPage>
             () => _validator.ValidateProductRowAsync(shown));
     }
 
-    // The edit form is opened first, because turning errors on hides the table and its Edit buttons.
     public async Task<ValidationResult> RunEditErrorWorkflowAsync(
         ProductDetails original, ProductDetails entered, ProductDetails shown)
     {
         await Page.GoToAsync();
         return await RunStepsAsync(
             () => _validator.ValidateProductCountAsync(SeedProductCount),
-            () => OpenEditFormAndValidateAsync(original),
             EnableErrorsAndValidateAsync,
+            () => OpenEditFormAndValidateAsync(original),
             async () =>
             {
                 await _actor.PopulateProductAsync(entered);
@@ -186,22 +227,30 @@ public class ProductCoordinator : BaseCoordinator<ProductPage>
             () => _validator.ValidateProductRowAsync(shown));
     }
 
-    // The dialog is opened first, for the same reason, so the toggle is then switched from the keyboard.
     public async Task<ValidationResult> RunDeleteErrorWorkflowAsync(ProductDetails product)
     {
         await Page.GoToAsync();
         return await RunStepsAsync(
             () => _validator.ValidateProductCountAsync(SeedProductCount),
+            EnableErrorsAndValidateAsync,
             () => OpenDeleteDialogAndValidateAsync(product),
             async () =>
             {
-                await _actor.SwitchErrorSimulationByKeyboardAsync();
                 await _actor.ConfirmDeleteAsync();
                 return await _validator.ValidateDeleteFailedAsync(SimulatedError);
             },
             async () =>
             {
-                await _actor.SwitchErrorSimulationByKeyboardAsync();
+                await _actor.CancelDeleteAsync();
+                return await _validator.ValidateProductRowAsync(product);
+            },
+            async () =>
+            {
+                await _actor.SetErrorSimulationAsync(false);
+                return await OpenDeleteDialogAndValidateAsync(product);
+            },
+            async () =>
+            {
                 await _actor.ConfirmDeleteAsync();
                 return await _validator.ValidateDeleteDialogClosedAsync();
             },
@@ -224,12 +273,17 @@ public class ProductCoordinator : BaseCoordinator<ProductPage>
     private async Task<ValidationResult> EnableErrorsAndValidateAsync()
     {
         await _actor.SetErrorSimulationAsync(true);
-        return await _validator.ValidateLoadFailedAsync(SimulatedError);
+        return await RunStepsAsync(
+            () => _validator.ValidateLoadFailedAsync(SimulatedError),
+            () => _validator.ValidateProductCountAsync(SeedProductCount));
     }
 
+    // The table is hidden while loading, so waiting for it means that the retry has finished.
     private async Task<ValidationResult> RetryLoadingAndValidateCountAsync(int expectedCount)
     {
         await _actor.RetryLoadingAsync();
-        return await _validator.ValidateProductCountAsync(expectedCount);
+        return await RunStepsAsync(
+            () => _validator.ValidateProductCountAsync(expectedCount),
+            () => _validator.ValidateNoLoadErrorAsync());
     }
 }

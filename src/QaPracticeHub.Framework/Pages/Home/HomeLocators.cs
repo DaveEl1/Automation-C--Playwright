@@ -18,4 +18,6 @@ public class HomeLocators : BaseLocators
 
     public ILocator NavButton(AppSection section) =>
         NavBar.GetByRole(AriaRole.Button, new() { Name = section.Label(), Exact = true });
+
+    public ILocator NamedSectionHeading(string heading) => SectionHeading.Filter(new() { HasTextString = heading });
 }
