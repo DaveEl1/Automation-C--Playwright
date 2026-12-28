@@ -1,4 +1,4 @@
-using QaPracticeHub.Framework;
+using System.Runtime.CompilerServices;
 using QaPracticeHub.Framework.Base;
 using QaPracticeHub.Framework.Pages.Products;
 using Xunit;
@@ -161,17 +161,7 @@ public class ProductTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
         Assert.True(result.Passed, $"Expected deleting to fail in the dialog, then succeed. {result.Message}");
     }
 
-    private async Task<ValidationResult> WithProductCoordinatorAsync(Func<ProductCoordinator, Task<ValidationResult>> workflow)
-    {
-        IPage page = await PageFactory.CreateAsync(_browser);
-        try
-        {
-            ProductCoordinator coordinator = new(new ProductPage(page));
-            return await workflow(coordinator);
-        }
-        finally
-        {
-            await page.CloseAsync();
-        }
-    }
+    private Task<ValidationResult> WithProductCoordinatorAsync(
+        Func<ProductCoordinator, Task<ValidationResult>> workflow, [CallerMemberName] string testName = "") =>
+        RunOnNewPageAsync(page => workflow(new ProductCoordinator(new ProductPage(page))), testName);
 }

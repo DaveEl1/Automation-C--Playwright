@@ -1,4 +1,4 @@
-using QaPracticeHub.Framework;
+using System.Runtime.CompilerServices;
 using QaPracticeHub.Framework.Base;
 using QaPracticeHub.Framework.Pages.Home;
 using Xunit;
@@ -34,17 +34,7 @@ public class HomeTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
         Assert.True(result.Passed, $"Expected the button to open Products. {result.Message}");
     }
 
-    private async Task<ValidationResult> WithHomeCoordinatorAsync(Func<HomeCoordinator, Task<ValidationResult>> workflow)
-    {
-        IPage page = await PageFactory.CreateAsync(_browser);
-        try
-        {
-            HomeCoordinator coordinator = new(new HomePage(page));
-            return await workflow(coordinator);
-        }
-        finally
-        {
-            await page.CloseAsync();
-        }
-    }
+    private Task<ValidationResult> WithHomeCoordinatorAsync(
+        Func<HomeCoordinator, Task<ValidationResult>> workflow, [CallerMemberName] string testName = "") =>
+        RunOnNewPageAsync(page => workflow(new HomeCoordinator(new HomePage(page))), testName);
 }

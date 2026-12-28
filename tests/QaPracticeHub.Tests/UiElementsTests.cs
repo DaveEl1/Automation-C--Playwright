@@ -1,4 +1,4 @@
-﻿using QaPracticeHub.Framework;
+﻿using System.Runtime.CompilerServices;
 using QaPracticeHub.Framework.Base;
 using QaPracticeHub.Framework.Pages.UIElements;
 using Xunit;
@@ -239,17 +239,7 @@ public class UiElementsTests(BrowserFixture fixture) : PlaywrightTestBase(fixtur
         return path;
     }
 
-    private async Task<ValidationResult> WithUiElementsCoordinatorAsync(Func<UiElementsCoordinator, Task<ValidationResult>> workflow)
-    {
-        QaPracticeHub.Framework.IPage page = await PageFactory.CreateAsync(_browser);
-        try
-        {
-            UiElementsCoordinator coordinator = new(new UiElementsPage(page));
-            return await workflow(coordinator);
-        }
-        finally
-        {
-            await page.CloseAsync();
-        }
-    }
+    private Task<ValidationResult> WithUiElementsCoordinatorAsync(
+        Func<UiElementsCoordinator, Task<ValidationResult>> workflow, [CallerMemberName] string testName = "") =>
+        RunOnNewPageAsync(page => workflow(new UiElementsCoordinator(new UiElementsPage(page))), testName);
 }

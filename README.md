@@ -46,7 +46,9 @@ src/QaPracticeHub.Framework/       Framework library
   PageFactory.cs, IPage.cs         Wraps Playwright pages for the framework
 tests/QaPracticeHub.Tests/         xUnit test project
   BrowserFixture.cs                Starts and stops Playwright and one browser per test class
-  PlaywrightTestBase.cs            Base class that gives tests the shared browser
+  PlaywrightTestBase.cs            Base class that runs a workflow on a new page of the shared browser
+  RecordedPage.cs                  A test's page, which saves a screenshot and trace if the test fails
+  TestSettings.cs                  Options set by environment variables: HEADLESS, TRACE
   SmokeTests.cs                    Browser launch + homepage load
   HomeTests.cs                     Navigation bar, brand button and Home page button
   UiElementsTests.cs               All 23 UI element blocks
@@ -117,9 +119,25 @@ The variable stays set for that terminal; run `Remove-Item Env:HEADLESS` to go b
 
 Each test class shares one browser, and each test opens its own page in a separate context, so cookies and storage are never shared between tests.
 
+### When a test fails
+
+A screenshot is saved in `TestResults/failures/<test>-<time>/`, and the failure message gives the full path. To record a [Playwright trace](https://playwright.dev/dotnet/docs/trace-viewer) as well, rerun the failing test with `TRACE` set. A trace lets you step through the test and see the page at each action:
+
+```powershell
+$env:TRACE = "true"; dotnet test tests/QaPracticeHub.Tests --filter "FullyQualifiedName~HomeTests"; Remove-Item Env:TRACE
+```
+
+Open the saved trace with:
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File tests/QaPracticeHub.Tests/bin/Debug/net10.0/playwright.ps1 show-trace <path to trace.zip>
+```
+
+Traces are off by default because recording every test about doubles the time of a full run.
+
 ## Continuous integration
 
-GitHub Actions runs the whole suite headless on every push to `master` and every pull request (`.github/workflows/tests.yml`). It can also be started by hand from the Actions tab. Each run uploads the test results and the app's log as the `test-results` artifact.
+GitHub Actions runs the whole suite headless on every push to `master` and every pull request (`.github/workflows/tests.yml`). It can also be started by hand from the Actions tab. Each run uploads the test results, the app's log, and a screenshot and trace of any failed test as the `test-results` artifact.
 
 The workflow checks out the app at a fixed commit, so a change to the app can't break the build unannounced. To test a newer version of the app, update `APP_COMMIT` in the workflow.
 

@@ -1,4 +1,4 @@
-using QaPracticeHub.Framework;
+using System.Runtime.CompilerServices;
 using QaPracticeHub.Framework.Base;
 using QaPracticeHub.Framework.Pages.Forms;
 using Xunit;
@@ -275,17 +275,7 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
         Assert.True(result.Passed, $"Expected the shipping form to show an error for an invalid address. {result.Message}");
     }
 
-    private async Task<ValidationResult> WithFormsCoordinatorAsync(Func<FormsCoordinator, Task<ValidationResult>> workflow)
-    {
-        IPage page = await PageFactory.CreateAsync(_browser);
-        try
-        {
-            FormsCoordinator coordinator = new(new FormsPage(page));
-            return await workflow(coordinator);
-        }
-        finally
-        {
-            await page.CloseAsync();
-        }
-    }
+    private Task<ValidationResult> WithFormsCoordinatorAsync(
+        Func<FormsCoordinator, Task<ValidationResult>> workflow, [CallerMemberName] string testName = "") =>
+        RunOnNewPageAsync(page => workflow(new FormsCoordinator(new FormsPage(page))), testName);
 }

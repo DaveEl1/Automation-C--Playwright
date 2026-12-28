@@ -72,8 +72,10 @@ jobs:
       - name: Run the tests
         env:
           HEADLESS: "true"
+          TRACE: "true"
         run: dotnet test tests/QaPracticeHub.Tests --no-build --logger trx --results-directory TestResults
 
+      # Includes a screenshot and trace of each failed test, in TestResults/failures.
       - name: Upload test results
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@v7

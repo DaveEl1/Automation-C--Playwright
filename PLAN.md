@@ -11,6 +11,7 @@
 - **Products done (2026-12-28):** TC-PRD-01 → 05 covered in `tests/QaPracticeHub.Tests/ProductTests.cs`.
 - **Home and navigation done (2026-12-28):** TC-HOME-01 and 02 covered in `tests/QaPracticeHub.Tests/HomeTests.cs`.
 - **CI (2026-12-28):** `.github/workflows/tests.yml` runs the suite headless on GitHub Actions against a pinned commit of the app (`APP_COMMIT`).
+- **Failure recording (2026-12-28):** a failed test saves a screenshot in `TestResults/failures/`, plus a Playwright trace when `TRACE=true` (always on in CI). `PlaywrightTestBase.RunOnNewPageAsync` does this for every workflow, so new test classes should open pages through it.
 - Test plan with phases lives in `docs/test-plan.md`.
 
 Language: **C# (.NET)** with Playwright for .NET (`Microsoft.Playwright` NuGet package). Dependencies live in `.csproj` files — there is no `requirements.txt`.
