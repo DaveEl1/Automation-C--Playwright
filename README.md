@@ -1,5 +1,7 @@
 # Automation-C#-Playwright
 
+[![Tests](https://github.com/DaveEl1/Automation-C--Playwright/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/DaveEl1/Automation-C--Playwright/actions/workflows/tests.yml)
+
 A UI test automation framework written in C# with [Microsoft Playwright for .NET](https://playwright.dev/dotnet/) and xUnit.
 
 It tests **Reach Catalog**, a single-page web app served locally at `http://localhost:5173/`, and covers its four client-side sections: Home, Products, Forms and UI Elements.
@@ -53,6 +55,7 @@ tests/QaPracticeHub.Tests/         xUnit test project
 docs/
   site-notes.md                    Locators and observed behaviour of the app under test
   test-plan.md                     Test cases, grouped into phases
+.github/workflows/tests.yml        Runs the suite on GitHub Actions
 REQUIREMENTS.md                    Original specification
 ```
 
@@ -60,7 +63,7 @@ REQUIREMENTS.md                    Original specification
 
 - [.NET SDK 10](https://dotnet.microsoft.com/download)
 - Windows PowerShell, used once to install the Playwright browser
-- **The Reach Catalog app running at `http://localhost:5173/`**. The app isn't part of this repository, so start it separately before running the tests. The base URL is set in `src/QaPracticeHub.Framework/Base/BasePage.cs`.
+- **The Reach Catalog app running at `http://localhost:5173/`**. The app isn't part of this repository: clone [React-Automation-Example](https://github.com/DaveEl1/React-Automation-Example), then run `npm install` and `npm run dev` before running the tests. The base URL is set in `src/QaPracticeHub.Framework/Base/BasePage.cs`.
 
 ## Setup
 
@@ -113,6 +116,12 @@ $env:HEADLESS = "true"; dotnet test tests/QaPracticeHub.Tests
 The variable stays set for that terminal; run `Remove-Item Env:HEADLESS` to go back to headed.
 
 Each test class shares one browser, and each test opens its own page in a separate context, so cookies and storage are never shared between tests.
+
+## Continuous integration
+
+GitHub Actions runs the whole suite headless on every push to `master` and every pull request (`.github/workflows/tests.yml`). It can also be started by hand from the Actions tab. Each run uploads the test results and the app's log as the `test-results` artifact.
+
+The workflow checks out the app at a fixed commit, so a change to the app can't break the build unannounced. To test a newer version of the app, update `APP_COMMIT` in the workflow.
 
 ## Adding a test
 

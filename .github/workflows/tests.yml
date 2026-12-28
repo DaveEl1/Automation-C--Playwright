@@ -1,0 +1,85 @@
+name: Tests
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A newer push to the same branch or pull request replaces the run in progress.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The app under test lives in its own repository. It is pinned to a commit so that a change to the app cannot
+  # break this build unannounced; to test a newer version, update the commit here.
+  APP_REPOSITORY: DaveEl1/React-Automation-Example
+  APP_COMMIT: 0f7bfcfb131a2dbc533b356947464e17f1216c10
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Check out the tests
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Check out the app under test
+        uses: actions/checkout@v7
+        with:
+          repository: ${{ env.APP_REPOSITORY }}
+          ref: ${{ env.APP_COMMIT }}
+          path: app
+          persist-credentials: false
+
+      - name: Set up .NET
+        uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Build the tests
+        run: dotnet build Automation.slnx
+
+      - name: Install Chromium
+        shell: pwsh
+        run: ./tests/QaPracticeHub.Tests/bin/Debug/net10.0/playwright.ps1 install --with-deps --only-shell chromium
+
+      - name: Install the app
+        working-directory: app
+        run: npm ci
+
+      - name: Start the app
+        working-directory: app
+        run: |
+          npm run dev -- --port 5173 --strictPort > ../app.log 2>&1 &
+          timeout 60 bash -c 'until curl --silent --fail --output /dev/null http://localhost:5173/; do sleep 1; done' \
+            || { cat ../app.log; exit 1; }
+
+      - name: Run the tests
+        env:
+          HEADLESS: "true"
+        run: dotnet test tests/QaPracticeHub.Tests --no-build --logger trx --results-directory TestResults
+
+      - name: Upload test results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-results
+          path: |
+            TestResults/
+            app.log
+          if-no-files-found: ignore

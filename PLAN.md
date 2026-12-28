@@ -10,6 +10,7 @@
 - **Forms done (2026-12-28):** all ten forms (TC-FRM-01 → 10) covered in `tests/QaPracticeHub.Tests/FormsTests.cs`. The `Forms*` classes are split into partials per page group.
 - **Products done (2026-12-28):** TC-PRD-01 → 05 covered in `tests/QaPracticeHub.Tests/ProductTests.cs`.
 - **Home and navigation done (2026-12-28):** TC-HOME-01 and 02 covered in `tests/QaPracticeHub.Tests/HomeTests.cs`.
+- **CI (2026-12-28):** `.github/workflows/tests.yml` runs the suite headless on GitHub Actions against a pinned commit of the app (`APP_COMMIT`).
 - Test plan with phases lives in `docs/test-plan.md`.
 
 Language: **C# (.NET)** with Playwright for .NET (`Microsoft.Playwright` NuGet package). Dependencies live in `.csproj` files — there is no `requirements.txt`.

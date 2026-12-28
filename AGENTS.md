@@ -28,6 +28,7 @@ Dependencies are NuGet packages declared in `.csproj` files; there is intentiona
 - All tests: `dotnet test tests\QaPracticeHub.Tests`
 - Headless (faster; headed is the default): set `$env:HEADLESS = "true"` before `dotnet test`
 - Single test class: `dotnet test tests\QaPracticeHub.Tests --filter "FullyQualifiedName~SmokeTests"`
+- CI: `.github/workflows/tests.yml` runs the suite headless against a pinned app commit; when tests need newer app behavior, update `APP_COMMIT` in the same change
 
 ## Setup gotchas
 
