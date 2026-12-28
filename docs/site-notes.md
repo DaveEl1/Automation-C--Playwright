@@ -1,24 +1,26 @@
 # Site Notes — Reach Catalog (http://localhost:5173/)
 
-Local SPA with four client-side sections, reachable via the top nav bar. All routes are path-based (`/`, `/products`, `/forms`, `/ui-elements`). Verified by probing the live site on 2026-09-19.
+Local SPA with four client-side sections, reachable via the top nav bar. Shared chrome and Home re-verified 2026-12-28 against the running app and its source.
+
+**There is no routing.** The URL stays at `/` in every section, the document title never changes, and no history entries are added, so the browser's Back button leaves the app. The paths in the headings below are only labels; opening one directly renders Home. To check which section is open, use the page heading and the current nav button.
 
 ## Shared chrome (all pages)
 
-Nav buttons — **no `data-testid` or ids**, locate by role + name:
+The header holds the brand button and `nav[aria-label=Main]`. The open section's nav button has `aria-current="page"`. The buttons have `data-testid`s (`site-brand`, `nav-home`, `nav-products`, `nav-forms`, `nav-ui-elements`), but the framework locates them by role + name.
 
-| Button | Navigates to |
-|---|---|
-| `Reach Catalog` (brand, leftmost) | `/` (Home) |
-| `Home` | `/` |
-| `Products` | `/products` |
-| `Forms` | `/forms` |
-| `UI Elements` | `/ui-elements` |
+| Button | Opens | `main h1` |
+|---|---|---|
+| `React Automation Example` (brand, leftmost, `button.brand`) | Home | React Automation Example |
+| `Home` | Home | React Automation Example |
+| `Products` | Products | Products |
+| `Forms` | Forms | Forms |
+| `UI Elements` | UI Elements | UI Elements |
 
 ## Home (`/`)
 
-- `h1.hero-title` — "Reach Catalog".
-- CTA: `button.btn-primary` "Open product manager" → navigates to `/products`.
-- Feature grid with 4 cards (Read / Create / Update / Delete) describing the Products section. No interactive elements beyond nav + CTA.
+- `h1.hero-title` — "React Automation Example" (the app calls itself this; "Reach Catalog" is this project's name for it).
+- CTA: `button.btn-primary` "Open product manager" → opens Products.
+- A sample product card and four descriptive blocks (Create / Read / Update / Delete). No interactive elements beyond nav + CTA.
 
 ## Products (`/products`)
 

@@ -97,12 +97,14 @@ All in `ProductTests.cs`. Every workflow checks the product count before and aft
 | TC-PRD-04 | Delete product | Dialog names the product. Confirm removes the row, count 4 → 3. Cancel keeps it | **done** |
 | TC-PRD-05 | Simulate API errors | One test each for load, add, edit and delete: the error shows, entered values are kept, and the retry succeeds once the toggle is off | **done** |
 
-### Phase 6 — Home & navigation
+### Phase 6 — Home & navigation (done)
+
+All in `HomeTests.cs`. The app has no routing (its URL is always `/`), so the tests check the page heading and the current nav button instead of a route.
 
 | ID | Scenario | Focus | Status |
 |---|---|---|---|
-| TC-HOME-01 | Nav bar | Each nav button lands on the correct route and heading | pending |
-| TC-HOME-02 | CTA | "Open product manager" navigates to `/products` | pending |
+| TC-HOME-01 | Nav bar | `[Theory]`: Home → Products, Forms or UI Elements → Home. The brand button also returns Home | **done** |
+| TC-HOME-02 | CTA | "Open product manager" opens Products | **done** |
 
 ## Definition of done (per test case)
 

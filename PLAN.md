@@ -9,6 +9,7 @@
 - **UI Elements done (2026-11-03):** all 23 blocks (TC-UIE-01 → 23) covered in `tests/QaPracticeHub.Tests/UiElementsTests.cs`, built in three batches.
 - **Forms done (2026-12-28):** all ten forms (TC-FRM-01 → 10) covered in `tests/QaPracticeHub.Tests/FormsTests.cs`. The `Forms*` classes are split into partials per page group.
 - **Products done (2026-12-28):** TC-PRD-01 → 05 covered in `tests/QaPracticeHub.Tests/ProductTests.cs`.
+- **Home and navigation done (2026-12-28):** TC-HOME-01 and 02 covered in `tests/QaPracticeHub.Tests/HomeTests.cs`.
 - Test plan with phases lives in `docs/test-plan.md`.
 
 Language: **C# (.NET)** with Playwright for .NET (`Microsoft.Playwright` NuGet package). Dependencies live in `.csproj` files — there is no `requirements.txt`.
@@ -38,9 +39,9 @@ The app must be running at http://localhost:5173: run `npm run dev` in `C:\Dev\R
 - **Defaults:** test a form's defaults with a separate `RunDefault<Form>WorkflowAsync` that leaves those controls alone, so the confirmation proves what was preselected.
 - **Elements without testids** (toast, tooltip, table headers/cells, toggle label) are scoped from the nearest testid with `Filter(new() { Has = ... })` and live only in the locators class.
 
-## Next: Phase 6 — Home and navigation
+## Next
 
-TC-HOME-01 (each nav button opens its section) and TC-HOME-02 (the "Open product manager" button opens Products) in `docs/test-plan.md`. There are no Home classes yet, so add them under `Pages/Home/`. This is the last planned phase.
+All planned phases are done and every section of the site is covered. New work starts with a new test case in `docs/test-plan.md`.
 
 ## Code layout for large pages
 

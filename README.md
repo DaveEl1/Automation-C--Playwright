@@ -46,7 +46,8 @@ tests/QaPracticeHub.Tests/         xUnit test project
   BrowserFixture.cs                Starts and stops Playwright and one browser per test class
   PlaywrightTestBase.cs            Base class that gives tests the shared browser
   SmokeTests.cs                    Browser launch + homepage load
-  UiElementsTests.cs               Text field, text area, counter, checkboxes, radio group
+  HomeTests.cs                     Navigation bar, brand button and Home page button
+  UiElementsTests.cs               All 23 UI element blocks
   FormsTests.cs                    All ten forms: defaults, valid submits and validation messages
   ProductTests.cs                  Add, edit and delete products, validation and simulated API errors
 docs/
