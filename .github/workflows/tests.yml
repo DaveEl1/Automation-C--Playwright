@@ -18,7 +18,7 @@ env:
   # The app under test lives in its own repository. It is pinned to a commit so that a change to the app cannot
   # break this build unannounced; to test a newer version, update the commit here.
   APP_REPOSITORY: DaveEl1/React-Automation-Example
-  APP_COMMIT: 0f7bfcfb131a2dbc533b356947464e17f1216c10
+  APP_COMMIT: 97616a88d86d9078cca4ea9abc47e23cd71c8d18
 
 jobs:
   test:
