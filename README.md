@@ -43,10 +43,11 @@ src/QaPracticeHub.Framework/       Framework library
   Pages/<Section>/                 Locators, Page, Actor, Validator, Coordinator per section
   PageFactory.cs, IPage.cs         Wraps Playwright pages for the framework
 tests/QaPracticeHub.Tests/         xUnit test project
-  PlaywrightTestBase.cs            Starts and stops Playwright and the browser for each test class
+  BrowserFixture.cs                Starts and stops Playwright and one browser per test class
+  PlaywrightTestBase.cs            Base class that gives tests the shared browser
   SmokeTests.cs                    Browser launch + homepage load
   UiElementsTests.cs               Text field, text area, counter, checkboxes, radio group
-  FormsTests.cs                    Sign in and Create account forms
+  FormsTests.cs                    All ten forms: defaults, valid submits and validation messages
   ProductTests.cs                  Add product
 docs/
   site-notes.md                    Locators and observed behaviour of the app under test
@@ -102,11 +103,15 @@ To see each test's result as it runs, use detailed output:
 dotnet test tests/QaPracticeHub.Tests --logger "console;verbosity=detailed"
 ```
 
-Tests run in a **visible (headed) Chromium window** by default, so you can watch them. To run a test class headless, override `Headless` in that class:
+Tests run in a **visible (headed) Chromium window** by default, so you can watch them. To run them headless, which is faster, set the `HEADLESS` environment variable:
 
-```csharp
-protected override bool Headless => true;
+```powershell
+$env:HEADLESS = "true"; dotnet test tests/QaPracticeHub.Tests
 ```
+
+The variable stays set for that terminal; run `Remove-Item Env:HEADLESS` to go back to headed.
+
+Each test class shares one browser, and each test opens its own page in a separate context, so cookies and storage are never shared between tests.
 
 ## Adding a test
 

@@ -68,26 +68,28 @@ All 23 are covered (`UiElementsTests.cs`).
 | TC-UIE-22 | Tooltip | Two tests: hover `ui-tooltip-trigger`, then move to the block title; focus it, then blur it | `.tooltip-wrapper .tooltip` ("This is a tooltip") is visible only while hovered or focused | **done** |
 | TC-UIE-23 | Star rating | Click `ui-star-4`, then `ui-star-1` | `ui-output-star-rating`: `No rating` → `4 stars` → `1 star`; the number of `.star.active` matches the rating | **done** |
 
-### Phase 4 — Forms
+### Phase 4 — Forms (done)
 
-Validation-focused; all forms are `novalidate`, so expected messages come from app code and must be captured empirically first.
+Validation-focused; all forms are `novalidate`, so expected messages come from app code. They are recorded in `docs/site-notes.md`. All ten forms on the page are covered (`FormsTests.cs`).
 
 | ID | Form | Focus | Status |
 |---|---|---|---|
-| TC-FRM-01 | Sign in | Valid credentials (any email + password ≥ 8) succeed; short/empty password shows validation message | pending |
+| TC-FRM-01 | Sign in | Valid credentials (any email + password ≥ 8) succeed. `[Theory]`: empty form, malformed email, empty password and short password each show their message | **done** |
 | TC-FRM-02 | Create account | Submit empty → required-field messages; short password and mismatched confirm rejected; valid submit succeeds | **done** |
-| TC-FRM-03 | Contact us | Required fields enforced; subject select defaults to General | pending |
-| TC-FRM-04 | Choose a plan | Defaults (pro/monthly) reflected in output/confirmation after subscribe | pending |
-| TC-FRM-05 | Card payment | Invalid card number rejected; 4242 4242 4242 4242 accepted per hint | pending |
-| TC-FRM-06 | Quick survey | Rating + recommendation required; optional comments skipped | pending |
-| TC-FRM-07 | Account settings | Save persists checkbox/select state in output/confirmation | pending |
-| TC-FRM-08 | Search & filter | Filters apply without error (no results table on this page — assert app feedback) | pending |
+| TC-FRM-03 | Contact us | Subject defaults to General; `[Theory]` over the other three subjects. `[Theory]`: missing name, missing or malformed email, missing or short message each show their message | **done** |
+| TC-FRM-04 | Choose a plan | Defaults (Pro, monthly, $29.00) shown in the confirmation. `[Theory]`: Basic monthly, Pro yearly, Enterprise yearly with the 20% discount. Empty and malformed email rejected | **done** |
+| TC-FRM-05 | Card payment | 4242 4242 4242 4242 accepted with spaces, dashes or neither, and with a 3 or 4 digit CVC. `[Theory]`: missing cardholder, 15 digits, a letter in the number, month 13 and a 2 digit CVC rejected | **done** |
+| TC-FRM-06 | Quick feedback | Submits with and without the optional comments. Rating and recommendation each required | **done** |
+| TC-FRM-07 | Account settings | Defaults (Light, email + push) shown in the confirmation. `[Theory]` over themes and notification channels, including none. Username required | **done** |
+| TC-FRM-08 | Search & filter | Untouched form → `Showing all products.` `[Theory]`: all filters, category only, equal min and max price. Min above max rejected. There is no results table on this page, so the tests check the feedback message | **done** |
+| TC-FRM-09 | Public profile | Updates with and without the optional bio. First and last name each required | **done** |
+| TC-FRM-10 | Shipping details | Valid address places the order. `[Theory]`: missing name, address or city, and a missing or 2 character postal code each show their message | **done** |
 
 ### Phase 5 — Products CRUD
 
 | ID | Scenario | Focus | Status |
 |---|---|---|---|
-| TC-PRD-01 | Add product (valid) | Fill all five fields, submit → new row appears in `table.product-table` with entered values | pending |
+| TC-PRD-01 | Add product (valid) | Fill all five fields, submit → new row appears in `table.product-table` with entered values | **done** |
 | TC-PRD-02 | Add product (invalid/empty) | Submit empty form → app-side validation messages; no row added | pending |
 | TC-PRD-03 | Edit product | Row-scoped `Edit` → fields pre-filled, change one value, save → row updated | pending |
 | TC-PRD-04 | Delete product | Row-scoped `Delete` (confirm dialog if present) → row removed; count decreases by 1 | pending |

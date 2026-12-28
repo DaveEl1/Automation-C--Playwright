@@ -45,22 +45,40 @@ Nav buttons — **no `data-testid` or ids**, locate by role + name:
 
 ## Forms (`/forms`)
 
-**Every field has an id; the Create account form additionally exposes `data-testid`s (`registration-form`, per-field testids, `create-account-button`, `registration-result`). All forms are `novalidate`** — validation messages come from app code, not native browser bubbles. Sections grouped under `h2`: Authentication / Data Entry / Transactions / Feedback & Preferences. Each form is a `section.ui-element-block` with an `h3` title and a submit button (verified 2026-10-01; earlier notes said `form-section`).
+**All forms are `novalidate`** — validation messages come from app code, not native browser bubbles. Every field except the radio buttons has an id. Test ids are uneven: Create account, Public profile, Choose a plan, Quick feedback, Account settings and Search & filter have unique ones, while Sign in, Contact us, Card payment and Shipping details share generic ones (`ui-text-field`, `ui-button`, `ui-alert`), so scope locators to the form's section. Sections are grouped under `h2`: Authentication / Data entry / Transactions / Feedback & preferences. Each form is a `section.ui-element-block` with an `h3` title and a submit button (re-verified 2026-12-28).
 
 | Form (h3) | Fields | Submit |
 |---|---|---|
 | Sign in | `#login-email`, `#login-password`, `#login-remember` (checkbox). Hint: any email + password ≥ 8 chars works. | "Sign in" |
-| Create account | `#reg-name`, `#reg-email`, `#reg-password`, `#reg-confirm` — all required. | "Create account" |
+| Create an account | `#reg-name`, `#reg-email`, `#reg-password`, `#reg-confirm` — all required. | "Create account" |
 | Contact us | `#contact-name`, `#contact-email`, `#contact-subject` (select: General/Billing/Support/Feedback), `#contact-message` (textarea). | "Send message" |
-| Public profile | `#profile-first-name`, `#profile-last-name`, `#profile-bio` (optional textarea). | "Save profile" |
-| Choose a plan | Radio group `subscription-plan` (basic / **pro** checked / enterprise), radio group `subscription-cycle` (**monthly** checked / yearly), `#sub-email`. | "Subscribe" |
+| Public profile | `#profile-first-name`, `#profile-last-name`, `#profile-bio` (optional textarea). | "Update profile" |
+| Choose a plan | Radio group `subscription-plan` (basic / **pro** checked / enterprise), radio group `subscription-cycle` (**monthly** checked / yearly), `#sub-email`. Radios have no ids: use testids `subscription-plan-<id>` and `subscription-cycle-<id>`. | "Subscribe" |
 | Card payment | `#pay-cardholder`, `#pay-card-number`, `#pay-expiry` (MM/YY), `#pay-cvc`. Hint: try 4242 4242 4242 4242. | "Pay $49.00" |
 | Shipping details | `#checkout-name`, `#checkout-address`, `#checkout-city`, `#checkout-postal`. | "Place order" |
-| Quick survey | Radio group `survey-rating` (1–5), radio group `survey-recommend` (yes/no), `#survey-comments` (optional). | "Submit survey" |
-| Account settings | `#settings-username`, `#settings-theme` (select: Light/Dark/**System**), checkboxes `#settings-notif-email` (checked), `#settings-notif-sms`, `#settings-notif-push` (checked). | "Save settings" |
+| Quick feedback | Radio group `survey-rating` (1–5), radio group `survey-recommend` (yes/no), `#survey-comments` (optional). Radios have no ids and no default: use testids `survey-rating-<n>` and `survey-recommend-<yes/no>`. | "Submit survey" |
+| Account settings | `#settings-username`, `#settings-theme` (select: **Light**/Dark/System default), checkboxes `#settings-notif-email` (checked), `#settings-notif-sms`, `#settings-notif-push` (checked). | "Save settings" |
 | Search & filter | `#search-query`, `#search-category` (select: All/Electronics/Accessories/Apparel/Home), `#search-min-price`, `#search-max-price`, `#search-instock` (checkbox). | "Apply filters" |
 
 Observed Create account behavior (verified 2026-10-01): result box is `[data-testid=registration-result]`, rendered as `.output-box.success` or `.output-box.error` with `role=status`. Valid submit → `"Account created for {name}."`; empty submit → `"Full name is required."` (validation stops at the first failing field); short password → `"Password must be at least 8 characters."`; mismatched confirm → `"Passwords do not match."`.
+
+### Observed validation and confirmation messages (verified in the running app 2026-12-28)
+
+Every form renders one result box, `.output-box.success` or `.output-box.error` with `role=status`, after its form. Validation stops at the first failing field, in the order listed here.
+
+| Form | Errors, in order | Confirmation |
+|---|---|---|
+| Sign in | `Email is required.` → `Enter a valid email address.` → `Password must be at least 8 characters.` (also for an empty password) | `Signed in as {email}.` |
+| Contact us | `Name is required.` → `Enter a valid email address.` (also when empty) → `Message must be at least 10 characters.` (also when empty) | `Message sent to {subject, lower case} team.` |
+| Public profile | `First name is required.` → `Last name is required.` | `Profile updated for {first} {last}.` (the bio is not mentioned) |
+| Choose a plan | `Enter a valid email address.` (also when empty) | `Subscribed to {Plan} ({cycle}) at ${price}/month.` Monthly prices are 9.00 / 29.00 / 99.00; yearly takes 20% off |
+| Card payment | `Cardholder name is required.` → `Card number must be 16 digits.` (spaces and dashes are ignored) → `Expiry must be in MM/YY format.` → `CVC must be 3 or 4 digits.` | `Payment authorized for card ending {last 4}.` |
+| Shipping details | `Full name is required.` → `Street address is required.` → `City is required.` → `Enter a valid postal code.` (under 3 characters) | `Order placed — shipping to {address}, {city} ({postal}).` |
+| Quick feedback | `Please select a rating.` → `Please answer the recommendation question.` | `Thanks! Your survey was submitted (rated {n}/5, would recommend: {yes/no}).`, with `, with comments` before the bracket when comments are filled |
+| Account settings | `Username is required.` | `Settings saved for {username} — theme: {theme}, notifications via {email, SMS, push / none}.` |
+| Search & filter | `Minimum price cannot be greater than maximum price.` | `Showing all products.`, or `Showing products ` + the active filters: `matching "{query}"`, `in {category}`, `from ${min}`, `up to ${max}`, `in stock only` |
+
+Possible app gap: Card payment checks only the expiry format, so an expired date such as `01/20` is authorized. No test asserts this either way.
 
 ## UI Elements (`/ui-elements`)
 
@@ -119,6 +137,6 @@ Layout: 23 `section.ui-element-block`s in four groups under `h2` — Basic eleme
 ## Locator strategy notes
 
 - **UI Elements**: prefer `data-testid` (stable, unique per control and output box).
-- **Products / Forms**: mostly no testids (the Create account form is the exception) — use element ids (`#product-name`, `#login-email`, …), roles + accessible names for buttons/links, and row-scoped locators for table actions.
+- **Products / Forms**: testids are missing or shared on several forms — use element ids (`#product-name`, `#login-email`, …), roles + accessible names for buttons/links, and row-scoped locators for table actions.
 - Nav bar: role + name only.
 - All forms are `novalidate`: expect app-rendered validation messages (exact text captured per test case as implemented; see the observed-behavior notes above each section).

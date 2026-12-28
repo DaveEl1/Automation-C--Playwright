@@ -2,7 +2,7 @@ using Microsoft.Playwright;
 
 namespace QaPracticeHub.Tests;
 
-public class SmokeTests : PlaywrightTestBase
+public class SmokeTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
 {
 
     [Fact]

@@ -5,7 +5,7 @@ using Xunit;
 
 namespace QaPracticeHub.Tests;
 
-public class ProductTests : PlaywrightTestBase
+public class ProductTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
 {
     [Fact]
     public async Task AddProduct_NewRowAppearsWithEnteredValues()

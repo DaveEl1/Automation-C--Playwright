@@ -5,7 +5,7 @@ using Xunit;
 
 namespace QaPracticeHub.Tests;
 
-public class UiElementsTests : PlaywrightTestBase
+public class UiElementsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
 {
     [Fact]
     public async Task TextField_EchoesEnteredText()

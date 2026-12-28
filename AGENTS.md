@@ -26,6 +26,7 @@ Dependencies are NuGet packages declared in `.csproj` files; there is intentiona
 
 - Build: `dotnet build Automation.slnx` (SDK 10, user-local install already on PATH)
 - All tests: `dotnet test tests\QaPracticeHub.Tests`
+- Headless (faster; headed is the default): set `$env:HEADLESS = "true"` before `dotnet test`
 - Single test class: `dotnet test tests\QaPracticeHub.Tests --filter "FullyQualifiedName~SmokeTests"`
 
 ## Setup gotchas
@@ -42,4 +43,4 @@ Dependencies are NuGet packages declared in `.csproj` files; there is intentiona
 
 Target is the local SPA "Reach Catalog" at http://localhost:5173/; `docs/site-notes.md` documents all four sections (locators, fields, observed behavior) and `docs/test-plan.md` holds the phased test cases.
 
-Phase 0 done: solution `Automation.slnx`, projects under `src/` + `tests/`, Playwright 1.62.0 wired, Chromium installed, smoke tests green (`tests/QaPracticeHub.Tests/SmokeTests.cs`). Phase 1 done: base classes in `src/QaPracticeHub.Framework/Base/` — `BaseLocators`, generic `BasePage<TLocators>` / `BaseActor<TLocators>` / `BaseValidator<TLocators>`, `ValidationResult`, `BaseCoordinator<TPage>`, and static action helpers in `Base/Actions/`. UI Elements done: all 23 blocks covered in `tests/QaPracticeHub.Tests/UiElementsTests.cs`. Next per `PLAN.md` + `docs/test-plan.md`: Phase 4, the remaining forms (TC-FRM-01, 03–08).
+Phase 0 done: solution `Automation.slnx`, projects under `src/` + `tests/`, Playwright 1.62.0 wired, Chromium installed, smoke tests green (`tests/QaPracticeHub.Tests/SmokeTests.cs`). Phase 1 done: base classes in `src/QaPracticeHub.Framework/Base/` — `BaseLocators`, generic `BasePage<TLocators>` / `BaseActor<TLocators>` / `BaseValidator<TLocators>`, `ValidationResult`, `BaseCoordinator<TPage>`, and static action helpers in `Base/Actions/`. UI Elements done: all 23 blocks covered in `tests/QaPracticeHub.Tests/UiElementsTests.cs`. Forms done: all ten forms (TC-FRM-01 → 10) covered in `tests/QaPracticeHub.Tests/FormsTests.cs`. Next per `PLAN.md` + `docs/test-plan.md`: Phase 5, the remaining Products cases (TC-PRD-02 → 05).

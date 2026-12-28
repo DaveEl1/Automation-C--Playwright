@@ -4,35 +4,27 @@ using QaPracticeHub.Framework.Base.Actions;
 
 namespace QaPracticeHub.Framework.Pages.Forms;
 
-public class FormsValidator : BaseValidator<FormsLocators>
+// One partial file per page group (Authentication, DataEntry, Transactions, Preferences); helpers shared across groups live here.
+public partial class FormsValidator : BaseValidator<FormsLocators>
 {
     public FormsValidator(FormsLocators locators) : base(locators)
     {
     }
 
-    public Task<ValidationResult> ValidateSignInSuccessAsync(string email) =>
-        ValidateAlertTextAsync(Locators.SignInSuccessAlert, $"Signed in as {email}.");
+    private Task<ValidationResult> ValidateSuccessAsync(ILocator formSection, string expectedMessage) =>
+        ValidateAlertTextAsync(Locators.SuccessAlert(formSection), expectedMessage);
 
-    public Task<ValidationResult> ValidateSignInErrorAsync(string expectedMessage) =>
-        ValidateAlertTextAsync(Locators.SignInErrorAlert, expectedMessage);
+    private Task<ValidationResult> ValidateErrorAsync(ILocator formSection, string expectedMessage) =>
+        ValidateAlertTextAsync(Locators.ErrorAlert(formSection), expectedMessage);
 
-    public Task<ValidationResult> ValidateCreateAccountSuccessAsync(string name) =>
-        ValidateAlertTextAsync(Locators.CreateAccountSuccessAlert, $"Account created for {name}.");
-
-    public Task<ValidationResult> ValidateCreateAccountErrorAsync(string expectedMessage) =>
-        ValidateAlertTextAsync(Locators.CreateAccountErrorAlert, expectedMessage);
-
-    private async Task<ValidationResult> ValidateAlertTextAsync(ILocator alert, string expectedText)
+    private static async Task<ValidationResult> ValidateAlertTextAsync(ILocator alert, string expectedText)
     {
-        if (!await alert.IsVisibleAsync())
+        if (!await VisibilityAction.IsVisibleAsync(alert))
         {
             return new ValidationResult(false, $"Expected an alert with text '{expectedText}' but no alert was visible.");
         }
 
         string actualText = await ReadTextAction.GetInnerTextAsync(alert);
-        bool passed = actualText == expectedText;
-        return new ValidationResult(
-            passed,
-            $"Expected alert text '{expectedText}', but found '{actualText}'.");
+        return new ValidationResult(actualText == expectedText, $"Expected alert text '{expectedText}', but found '{actualText}'.");
     }
 }
