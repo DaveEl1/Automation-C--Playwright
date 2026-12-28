@@ -1,7 +1,12 @@
+using Microsoft.Playwright;
+using QaPracticeHub.Framework.Base.Actions;
+
 namespace QaPracticeHub.Framework.Base;
 
 public abstract class BaseValidator<TLocators> where TLocators : BaseLocators
 {
+    private const float StateChangeTimeoutMs = 5000;
+
     protected TLocators Locators { get; }
 
     protected BaseValidator(TLocators locators)
@@ -18,4 +23,11 @@ public abstract class BaseValidator<TLocators> where TLocators : BaseLocators
     // Combines several checks of one state into a single result: the first failure, or the last check.
     protected static ValidationResult FirstFailure(params ValidationResult[] checks) =>
         checks.FirstOrDefault(check => !check.Passed) ?? checks[^1];
+
+    // Hover, timers, API calls and native (non-React) listeners render asynchronously, so wait for the state rather than reading it once.
+    protected static async Task<ValidationResult> ValidateVisibilityAsync(string subject, ILocator element, bool visible)
+    {
+        bool reached = await WaitAction.WaitForVisibilityAsync(element, visible, StateChangeTimeoutMs);
+        return new ValidationResult(reached, $"Expected {subject} to be {(visible ? "visible" : "hidden")} within {StateChangeTimeoutMs} ms.");
+    }
 }

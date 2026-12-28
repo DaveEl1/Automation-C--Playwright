@@ -85,15 +85,17 @@ Validation-focused; all forms are `novalidate`, so expected messages come from a
 | TC-FRM-09 | Public profile | Updates with and without the optional bio. First and last name each required | **done** |
 | TC-FRM-10 | Shipping details | Valid address places the order. `[Theory]`: missing name, address or city, and a missing or 2 character postal code each show their message | **done** |
 
-### Phase 5 — Products CRUD
+### Phase 5 — Products CRUD (done)
+
+All in `ProductTests.cs`. Every workflow checks the product count before and after.
 
 | ID | Scenario | Focus | Status |
 |---|---|---|---|
-| TC-PRD-01 | Add product (valid) | Fill all five fields, submit → new row appears in `table.product-table` with entered values | **done** |
-| TC-PRD-02 | Add product (invalid/empty) | Submit empty form → app-side validation messages; no row added | pending |
-| TC-PRD-03 | Edit product | Row-scoped `Edit` → fields pre-filled, change one value, save → row updated | pending |
-| TC-PRD-04 | Delete product | Row-scoped `Delete` (confirm dialog if present) → row removed; count decreases by 1 | pending |
-| TC-PRD-05 | Simulate API errors | Toggle "Simulate API errors", perform add/edit/delete → error state with retry appears, then recovers on retry | pending |
+| TC-PRD-01 | Add product (valid) | All five fields → new row with the entered values, count 4 → 5. Blank category and zero stock → `General` and `Out of stock` | **done** |
+| TC-PRD-02 | Add product (invalid/empty) | Empty form shows all four errors at once. `[Theory]`: too long name or SKU, duplicate SKU, zero or negative price, negative or fractional stock each show only their own error. No row added | **done** |
+| TC-PRD-03 | Edit product | Form is pre-filled; changing the price updates the row. Another product's SKU is rejected. Cancel leaves the row unchanged | **done** |
+| TC-PRD-04 | Delete product | Dialog names the product. Confirm removes the row, count 4 → 3. Cancel keeps it | **done** |
+| TC-PRD-05 | Simulate API errors | One test each for load, add, edit and delete: the error shows, entered values are kept, and the retry succeeds once the toggle is off | **done** |
 
 ### Phase 6 — Home & navigation
 

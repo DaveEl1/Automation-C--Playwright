@@ -48,7 +48,7 @@ tests/QaPracticeHub.Tests/         xUnit test project
   SmokeTests.cs                    Browser launch + homepage load
   UiElementsTests.cs               Text field, text area, counter, checkboxes, radio group
   FormsTests.cs                    All ten forms: defaults, valid submits and validation messages
-  ProductTests.cs                  Add product
+  ProductTests.cs                  Add, edit and delete products, validation and simulated API errors
 docs/
   site-notes.md                    Locators and observed behaviour of the app under test
   test-plan.md                     Test cases, grouped into phases

@@ -22,9 +22,9 @@ Nav buttons — **no `data-testid` or ids**, locate by role + name:
 
 ## Products (`/products`)
 
-**No `data-testid`s on this page — use ids, roles, and text.**
+Re-verified 2026-12-28 against the running app and its source. The page now has `data-testid`s on most controls (`product-form`, `product-submit`, `simulate-errors-toggle`, `confirm-dialog`, …), but `ProductLocators` keeps using ids, roles and text.
 
-- Toolbar: checkbox inside `label.error-toggle`, label "Simulate API errors" (no id). Toggles mock API failures; home copy promises loading/error states with retry.
+- Toolbar: product count in `.count-chip` ("4 products", upper-cased by CSS), and the "Simulate API errors" checkbox inside `label.error-toggle` (no id), which makes mock API calls fail.
 - Add-product form (`form.product-form`, **`novalidate`** — validation is app-side):
   - `#product-name` (text, placeholder "Wireless Mouse")
   - `#product-sku` (text, placeholder "WM-001")
@@ -42,6 +42,28 @@ Nav buttons — **no `data-testid` or ids**, locate by role + name:
 | Laptop Stand | LS-100 | Furniture | $45.00 | Out of stock |
 
 - Each row has `Edit` and `Delete` buttons (no ids — locate by role + name within the row).
+
+### Observed behavior (verified 2026-12-28)
+
+Products live in memory and reset to the four seed rows on page load. Every load, save and delete takes about 400 ms.
+
+- **Validation:** unlike the Forms page, all failing fields show their error at once, in `#product-<field>-error`. Category is optional and is saved as `General` when blank. A rejected form is never sent to the API.
+
+| Field | Errors |
+|---|---|
+| Name | `Name is required.` / `Name must be 100 characters or fewer.` |
+| SKU | `SKU is required.` / `SKU must be 40 characters or fewer.` / `A product with this SKU already exists.` |
+| Price | `Price must be a number greater than zero.` |
+| Stock | `Stock must be a whole number of zero or more.` |
+
+- **Edit:** the same form switches to the heading `Edit <name>` and the button `Save changes`, pre-filled with raw values (`89.5`, not `$89.50`). Saving or cancelling returns it to `Add a product`. The submit button is disabled only while a save is in progress.
+- **Delete:** opens a `role=dialog` named "Delete product" with `Are you sure you want to delete "<name>" (<sku>)? This cannot be undone.` and the buttons `Cancel` and `Delete product`.
+- **Simulated errors:** every failure reads `Simulated API failure. Disable "Simulate API errors" and try again.`
+  - Turning the toggle on reloads the list, which fails: `.banner-error` with a `Try again` button replaces the table and the count. Turning it off does not reload; `Try again` does.
+  - The table is hidden while the banner shows, so to see an edit or delete fail, open the form or dialog before turning the toggle on. The dialog's overlay blocks clicks on the toggle, but the keyboard still reaches it.
+  - A failed save shows `p.form-error[role=alert]` in the form and keeps what was entered. A failed delete shows its error inside the dialog, which stays open.
+
+Possible app gaps (no test asserts them): after a successful add, the Add form keeps the old values, and `Cancel` does not clear it. The delete dialog does not keep keyboard focus inside itself; `RunDeleteErrorWorkflowAsync` relies on that, so it will need changing if the app fixes it.
 
 ## Forms (`/forms`)
 

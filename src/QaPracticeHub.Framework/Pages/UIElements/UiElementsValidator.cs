@@ -7,8 +7,6 @@ namespace QaPracticeHub.Framework.Pages.UIElements;
 // One partial file per page group (Basic, Interactive, Complex, Advanced); helpers shared across groups live here.
 public partial class UiElementsValidator : BaseValidator<UiElementsLocators>
 {
-    private const float StateChangeTimeoutMs = 5000;
-
     public UiElementsValidator(UiElementsLocators locators) : base(locators)
     {
     }
@@ -33,12 +31,5 @@ public partial class UiElementsValidator : BaseValidator<UiElementsLocators>
     {
         string actual = await ReadTextAction.GetInnerTextAsync(output);
         return new ValidationResult(actual.Contains(expected), actual);
-    }
-
-    // Hover, timers and native (non-React) listeners render asynchronously, so wait for the state rather than reading it once.
-    private static async Task<ValidationResult> ValidateVisibilityAsync(string subject, ILocator element, bool visible)
-    {
-        bool reached = await WaitAction.WaitForVisibilityAsync(element, visible, StateChangeTimeoutMs);
-        return new ValidationResult(reached, $"Expected {subject} to be {(visible ? "visible" : "hidden")} within {StateChangeTimeoutMs} ms.");
     }
 }

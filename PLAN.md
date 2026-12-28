@@ -8,7 +8,7 @@
 - TC-FRM-02 done (Forms > Create account, happy + unhappy paths): locators/page/actor/validator/coordinator under `src/QaPracticeHub.Framework/Pages/Forms/`, tests in `tests/QaPracticeHub.Tests/FormsTests.cs`; observed validation messages recorded in `docs/site-notes.md`.
 - **UI Elements done (2026-11-03):** all 23 blocks (TC-UIE-01 → 23) covered in `tests/QaPracticeHub.Tests/UiElementsTests.cs`, built in three batches.
 - **Forms done (2026-12-28):** all ten forms (TC-FRM-01 → 10) covered in `tests/QaPracticeHub.Tests/FormsTests.cs`. The `Forms*` classes are split into partials per page group.
-- TC-PRD-01 (add a valid product) done in `tests/QaPracticeHub.Tests/ProductTests.cs`.
+- **Products done (2026-12-28):** TC-PRD-01 → 05 covered in `tests/QaPracticeHub.Tests/ProductTests.cs`.
 - Test plan with phases lives in `docs/test-plan.md`.
 
 Language: **C# (.NET)** with Playwright for .NET (`Microsoft.Playwright` NuGet package). Dependencies live in `.csproj` files — there is no `requirements.txt`.
@@ -29,16 +29,18 @@ The app must be running at http://localhost:5173: run `npm run dev` in `C:\Dev\R
 
 - **Workflows:** `BaseCoordinator.RunStepsAsync(...)` runs act-then-validate steps and stops at the first failure. A step repeated with different data is a local function (see `RunRadioGroupWorkflowAsync`).
 - **Validators:** `BaseValidator.Compare` / `CompareSequence` / `FirstFailure` check several properties of one state and return a single result with a precise message. Only put instant reads inside `FirstFailure`; its arguments are all evaluated, so a read that waits for a missing element would stall.
-- **Synchronous vs asynchronous UI:** React renders clicks, typing and other discrete events synchronously, so validators read state straight after the action. Hover, timers and native `window` listeners (e.g. Escape) render later. For those, validate with `WaitAction.WaitForVisibilityAsync` (bounded wait, returns a bool) or have the actor wait for a known end state (`WaitAction.WaitForTextAsync`).
+- **Synchronous vs asynchronous UI:** React renders clicks, typing and other discrete events synchronously, so validators read state straight after the action. Hover, timers and native `window` listeners (e.g. Escape) render later. For those, validate with `BaseValidator.ValidateVisibilityAsync` (bounded wait, returns a result) or have the actor wait for a known end state (`WaitAction.WaitForTextAsync`).
 - **Custom-styled controls:** when a styled element intercepts clicks on the real input (the toggle switch's `span.slider`), act on the visible label instead of using `Force`.
 - **Typed choices:** use enums for fixed sets of options (`DataTableColumn`, `ModalCloseMethod`) rather than strings, one file each.
 - **Test data:** use `[Theory]` + `InlineData` when the same journey runs over several inputs. Generate fixture files in the test with exact sizes and delete them in `finally` (see `FileUpload_ListsAndClearsFiles`).
+- **API-backed pages (Products):** wait for a loaded table before counting rows, and wait for the end state of a save (row, heading or closed dialog) before reading values. To prove something was *not* saved, check that no save is in progress; a row count alone would pass before the 400 ms call finishes.
+- **Records for multi-field data:** `ProductDetails` carries a product as entered or as shown, so tests vary one field with `with`.
 - **Defaults:** test a form's defaults with a separate `RunDefault<Form>WorkflowAsync` that leaves those controls alone, so the confirmation proves what was preselected.
 - **Elements without testids** (toast, tooltip, table headers/cells, toggle label) are scoped from the nearest testid with `Filter(new() { Has = ... })` and live only in the locators class.
 
-## Next: Phase 5 — Products CRUD
+## Next: Phase 6 — Home and navigation
 
-TC-PRD-02 → 05 in `docs/test-plan.md` (invalid add, edit, delete, simulated API errors), extending the classes under `Pages/Products/`. The product API is mocked with about 400 ms of latency, so expect to wait for known end states instead of reading straight after the action. Then Phase 6 (Home/nav).
+TC-HOME-01 (each nav button opens its section) and TC-HOME-02 (the "Open product manager" button opens Products) in `docs/test-plan.md`. There are no Home classes yet, so add them under `Pages/Home/`. This is the last planned phase.
 
 ## Code layout for large pages
 
