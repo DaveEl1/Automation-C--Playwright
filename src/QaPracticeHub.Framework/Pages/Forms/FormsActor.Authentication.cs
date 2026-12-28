@@ -13,12 +13,12 @@ public partial class FormsActor
 
     public Task SubmitSignInAsync() => ClickAction.ClickAsync(Locators.SignInButton);
 
-    public async Task PopulateRegistrationAsync(string name, string email, string password, string confirm)
+    public async Task PopulateRegistrationAsync(RegistrationDetails registration)
     {
-        await TypeTextAction.TypeAsync(Locators.RegNameInput, name);
-        await TypeTextAction.TypeAsync(Locators.RegEmailInput, email);
-        await TypeTextAction.TypeAsync(Locators.RegPasswordInput, password);
-        await TypeTextAction.TypeAsync(Locators.RegConfirmInput, confirm);
+        await TypeTextAction.TypeAsync(Locators.RegNameInput, registration.Name);
+        await TypeTextAction.TypeAsync(Locators.RegEmailInput, registration.Email);
+        await TypeTextAction.TypeAsync(Locators.RegPasswordInput, registration.Password);
+        await TypeTextAction.TypeAsync(Locators.RegConfirmInput, registration.ConfirmPassword);
     }
 
     public Task SubmitCreateAccountAsync() => ClickAction.ClickAsync(Locators.CreateAccountButton);

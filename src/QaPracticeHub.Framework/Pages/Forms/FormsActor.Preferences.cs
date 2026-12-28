@@ -27,25 +27,24 @@ public partial class FormsActor
     public Task PopulateSettingsUsernameAsync(string username) =>
         TypeTextAction.TypeAsync(Locators.SettingsUsernameInput, username);
 
-    public Task SelectSettingsThemeAsync(SettingsTheme theme) =>
-        SelectAction.SelectOptionAsync(Locators.SettingsThemeDropdown, theme.Label());
-
-    public async Task SetNotificationsAsync(bool email, bool sms, bool push)
+    public async Task PopulateSettingsAsync(AccountSettings settings)
     {
-        await ToggleAction.SetAsync(Locators.EmailNotificationsCheckbox, email);
-        await ToggleAction.SetAsync(Locators.SmsNotificationsCheckbox, sms);
-        await ToggleAction.SetAsync(Locators.PushNotificationsCheckbox, push);
+        await PopulateSettingsUsernameAsync(settings.Username);
+        await SelectAction.SelectOptionAsync(Locators.SettingsThemeDropdown, settings.Theme.Label());
+        await ToggleAction.SetAsync(Locators.EmailNotificationsCheckbox, settings.EmailNotifications);
+        await ToggleAction.SetAsync(Locators.SmsNotificationsCheckbox, settings.SmsNotifications);
+        await ToggleAction.SetAsync(Locators.PushNotificationsCheckbox, settings.PushNotifications);
     }
 
     public Task SaveSettingsAsync() => ClickAction.ClickAsync(Locators.SaveSettingsButton);
 
-    public async Task PopulateFiltersAsync(string query, SearchCategory category, string minPrice, string maxPrice, bool inStockOnly)
+    public async Task PopulateFiltersAsync(SearchFilters filters)
     {
-        await TypeTextAction.TypeAsync(Locators.SearchQueryInput, query);
-        await SelectAction.SelectOptionAsync(Locators.SearchCategoryDropdown, category.ToString());
-        await TypeTextAction.TypeAsync(Locators.SearchMinPriceInput, minPrice);
-        await TypeTextAction.TypeAsync(Locators.SearchMaxPriceInput, maxPrice);
-        await ToggleAction.SetAsync(Locators.SearchInStockCheckbox, inStockOnly);
+        await TypeTextAction.TypeAsync(Locators.SearchQueryInput, filters.Query);
+        await SelectAction.SelectOptionAsync(Locators.SearchCategoryDropdown, filters.Category.ToString());
+        await TypeTextAction.TypeAsync(Locators.SearchMinPriceInput, filters.MinPrice);
+        await TypeTextAction.TypeAsync(Locators.SearchMaxPriceInput, filters.MaxPrice);
+        await ToggleAction.SetAsync(Locators.SearchInStockCheckbox, filters.InStockOnly);
     }
 
     public Task ApplyFiltersAsync() => ClickAction.ClickAsync(Locators.ApplyFiltersButton);

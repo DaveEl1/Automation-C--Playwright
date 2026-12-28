@@ -34,22 +34,23 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
     public async Task CreateAccountForm_SucceedsWithValidDetails()
     {
         ValidationResult result = await WithFormsCoordinatorAsync(coordinator => coordinator.RunCreateAccountWorkflowAsync(
-            "Alice Doe", "alice@example.com", "password123"));
+            new RegistrationDetails("Alice Doe", "alice@example.com", "password123", "password123")));
 
         Assert.True(result.Passed, $"Expected the create-account form to confirm a new account. {result.Message}");
     }
 
-    [Fact]
-    public async Task CreateAccountForm_ErrorsWithInvalidDetails()
+    [Theory]
+    [InlineData("", "", "", "", "Full name is required.")]
+    [InlineData("Bob Ray", "bob@example.com", "x", "x", "Password must be at least 8 characters.")]
+    [InlineData("Bob Ray", "bob@example.com", "password123", "different456", "Passwords do not match.")]
+    public async Task CreateAccountForm_ErrorsWithInvalidDetails(
+        string name, string email, string password, string confirmPassword, string expectedError)
     {
-        ValidationResult result = await WithFormsCoordinatorAsync(coordinator => coordinator.RunInvalidCreateAccountsWorkflowAsync(
-            "Full name is required.",
-            "Bob Ray", "bob@example.com", "x",
-            "Password must be at least 8 characters.",
-            "password123", "different456",
-            "Passwords do not match."));
+        RegistrationDetails registration = new(name, email, password, confirmPassword);
+        ValidationResult result = await WithFormsCoordinatorAsync(coordinator =>
+            coordinator.RunInvalidCreateAccountWorkflowAsync(registration, expectedError));
 
-        Assert.True(result.Passed, $"Expected the create-account form to show errors for invalid details. {result.Message}");
+        Assert.True(result.Passed, $"Expected the create-account form to show an error for invalid details. {result.Message}");
     }
 
     [Fact]
@@ -126,7 +127,7 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
     public async Task PaymentForm_AcceptsValidCard(string cardNumber, string cvc)
     {
         ValidationResult result = await WithFormsCoordinatorAsync(coordinator => coordinator.RunPaymentWorkflowAsync(
-            "Frank Moss", cardNumber, "12/29", cvc, expectedLastFourDigits: "4242"));
+            new CardDetails("Frank Moss", cardNumber, "12/29", cvc), expectedLastFourDigits: "4242"));
 
         Assert.True(result.Passed, $"Expected the payment to be authorized. {result.Message}");
     }
@@ -139,8 +140,9 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
     [InlineData("Frank Moss", "4242 4242 4242 4242", "12/29", "12", "CVC must be 3 or 4 digits.")]
     public async Task PaymentForm_ErrorsWithInvalidCard(string cardholder, string cardNumber, string expiry, string cvc, string expectedError)
     {
+        CardDetails card = new(cardholder, cardNumber, expiry, cvc);
         ValidationResult result = await WithFormsCoordinatorAsync(coordinator =>
-            coordinator.RunInvalidPaymentWorkflowAsync(cardholder, cardNumber, expiry, cvc, expectedError));
+            coordinator.RunInvalidPaymentWorkflowAsync(card, expectedError));
 
         Assert.True(result.Passed, $"Expected the payment form to show an error for an invalid card. {result.Message}");
     }
@@ -183,8 +185,9 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
     [InlineData(SettingsTheme.Dark, false, false, false, "none")]
     public async Task SettingsForm_SavesSelectedPreferences(SettingsTheme theme, bool email, bool sms, bool push, string expectedChannels)
     {
+        AccountSettings settings = new("gina", theme, email, sms, push);
         ValidationResult result = await WithFormsCoordinatorAsync(coordinator =>
-            coordinator.RunSettingsWorkflowAsync("gina", theme, email, sms, push, expectedChannels));
+            coordinator.RunSettingsWorkflowAsync(settings, expectedChannels));
 
         Assert.True(result.Passed, $"Expected the confirmation to show the selected preferences. {result.Message}");
     }
@@ -215,8 +218,9 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
     public async Task SearchFilterForm_AppliesFilters(
         string query, SearchCategory category, string minPrice, string maxPrice, bool inStockOnly, string expectedMessage)
     {
+        SearchFilters filters = new(query, category, minPrice, maxPrice, inStockOnly);
         ValidationResult result = await WithFormsCoordinatorAsync(coordinator =>
-            coordinator.RunFiltersWorkflowAsync(query, category, minPrice, maxPrice, inStockOnly, expectedMessage));
+            coordinator.RunFiltersWorkflowAsync(filters, expectedMessage));
 
         Assert.True(result.Passed, $"Expected the feedback to list the applied filters. {result.Message}");
     }
@@ -224,8 +228,9 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
     [Fact]
     public async Task SearchFilterForm_ErrorsWhenMinPriceExceedsMax()
     {
-        ValidationResult result = await WithFormsCoordinatorAsync(coordinator => coordinator.RunInvalidPriceRangeWorkflowAsync(
-            "100", "20", "Minimum price cannot be greater than maximum price."));
+        ValidationResult result = await WithFormsCoordinatorAsync(coordinator => coordinator.RunInvalidFiltersWorkflowAsync(
+            new SearchFilters("", SearchCategory.All, MinPrice: "100", MaxPrice: "20", InStockOnly: false),
+            "Minimum price cannot be greater than maximum price."));
 
         Assert.True(result.Passed, $"Expected the search form to reject the price range. {result.Message}");
     }
@@ -256,7 +261,7 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
     public async Task ShippingForm_PlacesOrderWithValidAddress()
     {
         ValidationResult result = await WithFormsCoordinatorAsync(coordinator =>
-            coordinator.RunShippingWorkflowAsync("Ivan Roe", "123 Main Street", "Springfield", "12345"));
+            coordinator.RunShippingWorkflowAsync(new ShippingDetails("Ivan Roe", "123 Main Street", "Springfield", "12345")));
 
         Assert.True(result.Passed, $"Expected the order to be placed. {result.Message}");
     }
@@ -269,8 +274,9 @@ public class FormsTests(BrowserFixture fixture) : PlaywrightTestBase(fixture)
     [InlineData("Ivan Roe", "123 Main Street", "Springfield", "12", "Enter a valid postal code.")]
     public async Task ShippingForm_ErrorsWithInvalidAddress(string fullName, string address, string city, string postalCode, string expectedError)
     {
+        ShippingDetails shipping = new(fullName, address, city, postalCode);
         ValidationResult result = await WithFormsCoordinatorAsync(coordinator =>
-            coordinator.RunInvalidShippingWorkflowAsync(fullName, address, city, postalCode, expectedError));
+            coordinator.RunInvalidShippingWorkflowAsync(shipping, expectedError));
 
         Assert.True(result.Passed, $"Expected the shipping form to show an error for an invalid address. {result.Message}");
     }

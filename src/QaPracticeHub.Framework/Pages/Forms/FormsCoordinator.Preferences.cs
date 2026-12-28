@@ -31,15 +31,12 @@ public partial class FormsCoordinator
         return await _validator.ValidateSettingsSavedAsync(username, expectedTheme, expectedChannels);
     }
 
-    public async Task<ValidationResult> RunSettingsWorkflowAsync(
-        string username, SettingsTheme theme, bool email, bool sms, bool push, string expectedChannels)
+    public async Task<ValidationResult> RunSettingsWorkflowAsync(AccountSettings settings, string expectedChannels)
     {
         await Page.GoToAsync();
-        await _actor.PopulateSettingsUsernameAsync(username);
-        await _actor.SelectSettingsThemeAsync(theme);
-        await _actor.SetNotificationsAsync(email, sms, push);
+        await _actor.PopulateSettingsAsync(settings);
         await _actor.SaveSettingsAsync();
-        return await _validator.ValidateSettingsSavedAsync(username, theme, expectedChannels);
+        return await _validator.ValidateSettingsSavedAsync(settings.Username, settings.Theme, expectedChannels);
     }
 
     public async Task<ValidationResult> RunInvalidSettingsWorkflowAsync(string username, string expectedError)
@@ -58,19 +55,18 @@ public partial class FormsCoordinator
         return await _validator.ValidateFiltersAppliedAsync(expectedMessage);
     }
 
-    public async Task<ValidationResult> RunFiltersWorkflowAsync(
-        string query, SearchCategory category, string minPrice, string maxPrice, bool inStockOnly, string expectedMessage)
+    public async Task<ValidationResult> RunFiltersWorkflowAsync(SearchFilters filters, string expectedMessage)
     {
         await Page.GoToAsync();
-        await _actor.PopulateFiltersAsync(query, category, minPrice, maxPrice, inStockOnly);
+        await _actor.PopulateFiltersAsync(filters);
         await _actor.ApplyFiltersAsync();
         return await _validator.ValidateFiltersAppliedAsync(expectedMessage);
     }
 
-    public async Task<ValidationResult> RunInvalidPriceRangeWorkflowAsync(string minPrice, string maxPrice, string expectedError)
+    public async Task<ValidationResult> RunInvalidFiltersWorkflowAsync(SearchFilters filters, string expectedError)
     {
         await Page.GoToAsync();
-        await _actor.PopulateFiltersAsync(string.Empty, SearchCategory.All, minPrice, maxPrice, inStockOnly: false);
+        await _actor.PopulateFiltersAsync(filters);
         await _actor.ApplyFiltersAsync();
         return await _validator.ValidateFiltersErrorAsync(expectedError);
     }

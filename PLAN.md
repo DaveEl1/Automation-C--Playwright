@@ -37,7 +37,7 @@ The app must be running at http://localhost:5173: run `npm run dev` in `C:\Dev\R
 - **Typed choices:** use enums for fixed sets of options (`DataTableColumn`, `ModalCloseMethod`) rather than strings, one file each.
 - **Test data:** use `[Theory]` + `InlineData` when the same journey runs over several inputs. Generate fixture files in the test with exact sizes and delete them in `finally` (see `FileUpload_ListsAndClearsFiles`).
 - **API-backed pages (Products):** wait for a loaded table before counting rows, and wait for the end state of a save (row, heading or closed dialog) before reading values. To prove something was *not* saved, check that no save is in progress; a row count alone would pass before the 400 ms call finishes.
-- **Records for multi-field data:** `ProductDetails` carries a product as entered or as shown, so tests vary one field with `with`.
+- **Records for multi-field data:** `ProductDetails` carries a product as entered or as shown, so tests vary one field with `with`. Several forms work the same way (`RegistrationDetails`, `CardDetails`, `ShippingDetails`, `AccountSettings`, `SearchFilters`), which keeps methods within the four-parameter limit in `CodingStandards.md`.
 - **Defaults:** test a form's defaults with a separate `RunDefault<Form>WorkflowAsync` that leaves those controls alone, so the confirmation proves what was preselected.
 - **Elements without testids** (toast, tooltip, table headers/cells, toggle label) are scoped from the nearest testid with `Filter(new() { Has = ... })` and live only in the locators class.
 
