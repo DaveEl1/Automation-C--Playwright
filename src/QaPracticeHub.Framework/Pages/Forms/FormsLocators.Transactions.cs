@@ -11,6 +11,7 @@ public partial class FormsLocators
     public ILocator CardExpiryInput => PaymentSection.Locator("#pay-expiry");
     public ILocator CardCvcInput => PaymentSection.Locator("#pay-cvc");
     public ILocator PayButton => PaymentSection.GetByRole(AriaRole.Button, new() { Name = "Pay $49.00" });
+    public ILocator PaymentResult => PaymentSection.GetByTestId("payment-result");
 
     public ILocator ShippingSection => FormSection("Shipping details");
     public ILocator ShippingNameInput => ShippingSection.Locator("#checkout-name");
@@ -18,4 +19,5 @@ public partial class FormsLocators
     public ILocator ShippingCityInput => ShippingSection.Locator("#checkout-city");
     public ILocator ShippingPostalCodeInput => ShippingSection.Locator("#checkout-postal");
     public ILocator PlaceOrderButton => ShippingSection.GetByRole(AriaRole.Button, new() { Name = "Place order" });
+    public ILocator ShippingResult => ShippingSection.GetByTestId("checkout-result");
 }

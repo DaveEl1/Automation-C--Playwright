@@ -6,14 +6,14 @@ namespace QaPracticeHub.Framework.Pages.Forms;
 public partial class FormsValidator
 {
     public Task<ValidationResult> ValidatePaymentSuccessAsync(string lastFourDigits) =>
-        ValidateSuccessAsync(Locators.PaymentSection, $"Payment authorized for card ending {lastFourDigits}.");
+        ValidateSuccessAsync(Locators.PaymentResult, $"Payment authorized for card ending {lastFourDigits}.");
 
     public Task<ValidationResult> ValidatePaymentErrorAsync(string expectedMessage) =>
-        ValidateErrorAsync(Locators.PaymentSection, expectedMessage);
+        ValidateErrorAsync(Locators.PaymentResult, expectedMessage);
 
     public Task<ValidationResult> ValidateShippingSuccessAsync(ShippingDetails shipping) =>
-        ValidateSuccessAsync(Locators.ShippingSection, $"Order placed — shipping to {shipping.Address}, {shipping.City} ({shipping.PostalCode}).");
+        ValidateSuccessAsync(Locators.ShippingResult, $"Order placed — shipping to {shipping.Address}, {shipping.City} ({shipping.PostalCode}).");
 
     public Task<ValidationResult> ValidateShippingErrorAsync(string expectedMessage) =>
-        ValidateErrorAsync(Locators.ShippingSection, expectedMessage);
+        ValidateErrorAsync(Locators.ShippingResult, expectedMessage);
 }

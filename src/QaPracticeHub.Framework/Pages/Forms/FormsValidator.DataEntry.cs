@@ -6,22 +6,22 @@ namespace QaPracticeHub.Framework.Pages.Forms;
 public partial class FormsValidator
 {
     public Task<ValidationResult> ValidateContactSuccessAsync(ContactSubject subject) =>
-        ValidateSuccessAsync(Locators.ContactSection, $"Message sent to {subject.ToString().ToLowerInvariant()} team.");
+        ValidateSuccessAsync(Locators.ContactResult, $"Message sent to {subject.ToString().ToLowerInvariant()} team.");
 
     public Task<ValidationResult> ValidateContactErrorAsync(string expectedMessage) =>
-        ValidateErrorAsync(Locators.ContactSection, expectedMessage);
+        ValidateErrorAsync(Locators.ContactResult, expectedMessage);
 
     public Task<ValidationResult> ValidateProfileSuccessAsync(string firstName, string lastName) =>
-        ValidateSuccessAsync(Locators.ProfileSection, $"Profile updated for {firstName} {lastName}.");
+        ValidateSuccessAsync(Locators.ProfileResult, $"Profile updated for {firstName} {lastName}.");
 
     public Task<ValidationResult> ValidateProfileErrorAsync(string expectedMessage) =>
-        ValidateErrorAsync(Locators.ProfileSection, expectedMessage);
+        ValidateErrorAsync(Locators.ProfileResult, expectedMessage);
 
     public Task<ValidationResult> ValidateSubscriptionSuccessAsync(SubscriptionPlan plan, BillingCycle cycle, string monthlyPrice) =>
         ValidateSuccessAsync(
-            Locators.SubscriptionSection,
+            Locators.SubscriptionResult,
             $"Subscribed to {plan} ({cycle.ToString().ToLowerInvariant()}) at ${monthlyPrice}/month.");
 
     public Task<ValidationResult> ValidateSubscriptionErrorAsync(string expectedMessage) =>
-        ValidateErrorAsync(Locators.SubscriptionSection, expectedMessage);
+        ValidateErrorAsync(Locators.SubscriptionResult, expectedMessage);
 }

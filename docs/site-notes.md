@@ -68,7 +68,7 @@ Products live in memory and reset to the four seed rows on page load. Every load
 
 ## Forms (`/forms`)
 
-**All forms are `novalidate`** — validation messages come from app code, not native browser bubbles. Every field except the radio buttons has an id. Test ids are uneven: Create account, Public profile, Choose a plan, Quick feedback, Account settings and Search & filter have unique ones, while Sign in, Contact us, Card payment and Shipping details share generic ones (`ui-text-field`, `ui-button`, `ui-alert`), so scope locators to the form's section. Sections are grouped under `h2`: Authentication / Data entry / Transactions / Feedback & preferences. Each form is a `section.ui-element-block` with an `h3` title and a submit button (re-verified 2026-12-28).
+**All forms are `novalidate`** — validation messages come from app code, not native browser bubbles. Every field except the radio buttons has an id. Test ids are unique to each form (since app commit `eed60ed`), but button styles and alert markup are shared, so scope locators to the form's section. Sections are grouped under `h2`: Authentication / Data entry / Transactions / Feedback & preferences. Each form is a `section.ui-element-block` with an `h3` title and a submit button (re-verified 2026-12-28).
 
 | Form (h3) | Fields | Submit |
 |---|---|---|
@@ -87,7 +87,7 @@ Observed Create account behavior (verified 2026-10-01): result box is `[data-tes
 
 ### Observed validation and confirmation messages (verified in the running app 2026-12-28)
 
-Every form renders one result box, `.output-box.success` or `.output-box.error` with `role=status`, after its form. Validation stops at the first failing field, in the order listed here.
+Every form renders one result box, `.output-box.success` or `.output-box.error` with `role=status`, after its form. Its test id is `<form>-result`: `login-result`, `registration-result`, `contact-result`, `profile-result`, `subscription-result`, `payment-result`, `checkout-result`, `survey-result`, `settings-result` and `search-result`. Validation stops at the first failing field, in the order listed here.
 
 | Form | Errors, in order | Confirmation |
 |---|---|---|

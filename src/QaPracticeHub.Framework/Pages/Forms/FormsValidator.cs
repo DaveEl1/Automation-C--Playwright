@@ -11,11 +11,11 @@ public partial class FormsValidator : BaseValidator<FormsLocators>
     {
     }
 
-    private Task<ValidationResult> ValidateSuccessAsync(ILocator formSection, string expectedMessage) =>
-        ValidateAlertTextAsync(Locators.SuccessAlert(formSection), expectedMessage);
+    private Task<ValidationResult> ValidateSuccessAsync(ILocator formResult, string expectedMessage) =>
+        ValidateAlertTextAsync(Locators.SuccessAlert(formResult), expectedMessage);
 
-    private Task<ValidationResult> ValidateErrorAsync(ILocator formSection, string expectedMessage) =>
-        ValidateAlertTextAsync(Locators.ErrorAlert(formSection), expectedMessage);
+    private Task<ValidationResult> ValidateErrorAsync(ILocator formResult, string expectedMessage) =>
+        ValidateAlertTextAsync(Locators.ErrorAlert(formResult), expectedMessage);
 
     private static async Task<ValidationResult> ValidateAlertTextAsync(ILocator alert, string expectedText)
     {
